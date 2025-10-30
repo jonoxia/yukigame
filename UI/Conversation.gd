@@ -98,22 +98,40 @@ func start_conversation(node_name):
 	print("Starting exchange with next state = " + exchange[1])
 	self.start_exchange(exchange[0], exchange[1])
 	
+func randomize_sprites(panel):
+	var yuki = panel.get_node("Yuki")
+	var sayuri = panel.get_node("Sayuri")
+	var background = panel.get_node("TextureRect")
+	
+	var yuki_moods = ["yuki_amused.jpg", "yuki_bored.jpg", "yuki_fake_smile.jpg", "yuki_sus.jpg", "yuki_bad_realization.jpg", "yuki_curious.jpg", "yuki_idea.jpg", "yuki_taken_aback.jpg"]
+	var sayuri_moods = ["sayuri_disappointed.jpg", "sayuri_scary.jpg", "sayuri_calculating.jpg", "sayuri_like_and_subscribe.jpg"]
+	
+	var panel_textures = ["bubbles_screentone.jpg", "burst_screentone.jpg", "grainy_screentone.jpg", "hearts_screentone.jpg", "sakura_screentone.jpg",]
+	yuki.texture = load("res://Player/FacialExpressions/" + yuki_moods.pick_random())
+	sayuri.texture = load("res://Player/FacialExpressions/" + sayuri_moods.pick_random())
+	background.texture = load("res://Backgrounds/" + panel_textures.pick_random())
+	background.size = Vector2(500, 500)
 	
 func start_exchange(dialog, next_state):
-	
 
 	self.current_panel = PanelScene.instantiate()
-	self.current_panel.position = Vector2(200 - 510*len(self.panel_history), 50)
+	var index = len(self.panel_history)
+	var row = floor( index / 3 )
+	var column = index % 3
+	self.current_panel.position = Vector2(200 - 510*column, 50 + 510*row)
 	self.current_panel.size = Vector2(500, 500)
 	self.panel_history.append(self.current_panel)
 	$CanvasLayer/CurrentPage.add_child(self.current_panel)
 	self.current_panel.set_text_resource(dialog)
+	self.randomize_sprites(self.current_panel)
 	self.current_panel.connect("exchange_ended", self._on_end_exchange)
 	# TODO will it cause any problem that multiple old panels could still be connected?
 	
 	hide_buttons()
 	self.text_resource = dialog # Needed anymore???
 	self.next_state = next_state
+	
+	self.move_camera_to_panel(self.current_panel)
 	self.current_panel.continue_exchange()
 
 
@@ -154,23 +172,27 @@ func get_yuki_special_moves(interlocutor):
 	#if interlocutor == "Fudai":
 	special_moves["Kokuhaku"] = [kokuhaku_dialog, "A"]
 	return special_moves
+	
+func move_camera_to_panel(panel):
+	var camera = $CanvasLayer/Camera2D
+	print("Camera is current?")
+	print(camera.is_current())
+	var tween = self.create_tween()
+	tween.set_ease(Tween.EASE_OUT)
+		
+	var final_pos = panel.get_position() + Vector2(-500, -100)
+	#var final_pos = camera.get_position() + Vector2(-500, 0)
+	tween.tween_property(camera, "position", final_pos, 0.3)
+	await tween.finished
+	#camera.set_position(final_pos)
+	print("Camera pos is now {x}, {y}".format({"x": camera.get_position().x, "y": camera.get_position().y}))	
+		
 
 func _on_end_exchange():
 	
 	if self.next_state == null:
 		end_conversation()
 	else:
-		# Move the camera to make room for the new panel:
-		var camera = $CanvasLayer/Camera2D
-		print("Camera is current?")
-		print(camera.is_current())
-		var tween = self.create_tween()
-		var final_pos = camera.get_position() + Vector2(-400, 0)
-		tween.tween_property(camera, "position", final_pos, 1)
-		await tween.finished
-		#camera.set_position(final_pos)
-		print("Camera pos is now {x}, {y}".format({"x": camera.get_position().x, "y": camera.get_position().y}))	
-		
 		
 		self.conversation_state = self.next_state
 		self.next_state = null
