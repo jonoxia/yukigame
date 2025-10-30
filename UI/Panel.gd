@@ -20,17 +20,17 @@ func set_text_resource(text_resource):
 	
 func continue_exchange():
 	var new_balloon_parent_node
+	var new_balloon_tail_tip
 	if self.exchange_index < self.text_resource.size():
 		self.active = true
 		self.finished = false
-		var tail_is_left
 		var next_balloon = self.text_resource[self.exchange_index]
 		if next_balloon["Position"] == "1":
-			new_balloon_parent_node = $Position2DA
-			tail_is_left = true
+			new_balloon_parent_node = $LeftBalloonTopLeft
+			new_balloon_tail_tip = $LeftBalloonTailTip
 		else:
-			new_balloon_parent_node = $Position2DB
-			tail_is_left = false
+			new_balloon_parent_node = $RightBalloonTopLeft
+			new_balloon_tail_tip = $RightBalloonTailTip
 		
 		# All previous balloons float upward
 		for balloon in self.balloon_queue:
@@ -48,7 +48,8 @@ func continue_exchange():
 		new_balloon.connect("tween_finished", Callable(self, "on_tween_finished"))
 	
 		new_balloon.draw_speech_balloon(next_balloon["Text"],
-						tail_is_left)
+						new_balloon_parent_node.position,
+						new_balloon_tail_tip.position)
 		# TODO: Move all previous balloons in the ballon_queue
 		# upward, and delete any ones that scroll off screen
 		self.exchange_index += 1

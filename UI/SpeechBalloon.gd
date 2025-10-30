@@ -4,10 +4,10 @@ signal tween_finished
 
 var times_floated_up = 0
 var tail_is_left = false
-var inner_width = 200
-var inner_height = 40
-var ellipse_a = 50
-var ellipse_b = 40
+var inner_width = 40
+var inner_height = 100
+var ellipse_a = 60
+var ellipse_b = 80
 var text_tween = null
 var polygon_points = []
 
@@ -20,33 +20,27 @@ func parellipse(a, b, t):
 func set_style(new_style):
 	self.style = new_style
 
-func calc_balloon_polygon(y_offset):
+func calc_balloon_polygon(top_left_point, tail_tip_point):
 	if self.style == "normal":
-		calc_normal_balloon_polygon(y_offset)
+		calc_normal_balloon_polygon(top_left_point, tail_tip_point)
 	elif self.style == "Thought":
-		calc_thought_cloud_polygon(y_offset)
+		calc_thought_cloud_polygon(top_left_point, tail_tip_point)
 	
-func calc_normal_balloon_polygon(y_offset):
+func calc_normal_balloon_polygon(top_left_point, tail_tip_point):
 	var poly_data = PackedVector2Array()
 	var poly_coordinates
-	var left_corneroid_x
-	var tail_base_1
+	
+	var tail_tip_relative = tail_tip_point - top_left_point
 	
 	var angle_param = 0 # will go up to 2pi
 	var angle_step = PI/16
 	var ellipse_vector = null
-	
-	if self.tail_is_left:
-		left_corneroid_x = -100
-		tail_base_1 = 100
-	else:
-		left_corneroid_x = -200
-		tail_base_1 = -100
 		
-	var tl = Vector2(left_corneroid_x, -80 - inner_height - y_offset)
-	var tr = Vector2(left_corneroid_x + inner_width, -80 - inner_height - y_offset)
-	var bl = Vector2(left_corneroid_x, -80 - y_offset)
-	var br = Vector2(left_corneroid_x + inner_width, -80 - y_offset)
+	var tl = Vector2(0, 0)
+	var tr = Vector2(inner_width, 0)
+	var bl = Vector2(0,  inner_height)
+	var br = Vector2(inner_width, inner_height)
+	var tail_base = Vector2(inner_width/2, inner_height)
 	
 	# pseudocode:
 	# start at br +  a cos(t) b sin(t)  with t = 0
@@ -58,10 +52,10 @@ func calc_normal_balloon_polygon(y_offset):
 		ellipse_vector = parellipse(ellipse_a, ellipse_b, angle_param)
 		poly_data.append(br + ellipse_vector)
 	#  then keep angle the same and replace br with tail base right
-	poly_data.append(Vector2(tail_base_1 + 20, -80 - y_offset) + ellipse_vector)
+	poly_data.append(tail_base + Vector2(20, 0) + ellipse_vector)
 	# then add tail tip and tail base left
-	poly_data.append(Vector2(0, 0)) # tail tip
-	poly_data.append(Vector2(tail_base_1, -80 - y_offset) + ellipse_vector)
+	poly_data.append(tail_tip_relative) # tail tip
+	poly_data.append(tail_base + Vector2(-20, 0) + ellipse_vector)
 	# then go over to bl plus vector
 	poly_data.append(bl + ellipse_vector)
 	# then step t from pi/4 to pi/2, at each step adding bl plus vector
@@ -96,24 +90,20 @@ func calc_normal_balloon_polygon(y_offset):
 	poly_data.append(poly_data[0]) # Repeat last point to close it up
 	self.polygon_points = poly_data
 	
-func calc_thought_cloud_polygon(y_offset):
+func calc_thought_cloud_polygon(top_left_point, tail_tip_point):
 	var poly_data = PackedVector2Array()
-	var left_corneroid_x
-	var tail_base_1
-	if self.tail_is_left:
-		left_corneroid_x = -100
-		tail_base_1 = 100
-	else:
-		left_corneroid_x = -200
-		tail_base_1 = -100
+	
+	var total_width = inner_width + ellipse_a
+	var total_height = inner_height #+ ellipse_b
 		
-	var center = Vector2(left_corneroid_x + inner_width/2, -80 - inner_height/2 - y_offset)
+	var center = Vector2(inner_width/2, inner_height/2 )
 		
 	var cycle_angle = 0
-	var lump_size = inner_width/5.0
+	var lump_size = 80 #inner_width/5.0
+	var lump_number = 36
 	
 	for cycle in range(16):
-		var epicycle_center = center + parellipse(inner_width/2, inner_height, cycle_angle)
+		var epicycle_center = center + parellipse(total_width/2, total_height, cycle_angle)
 		
 		var epicycle_angle = cycle_angle - PI/2
 		for epicycle in range(8):
@@ -125,16 +115,16 @@ func calc_thought_cloud_polygon(y_offset):
 			
 		cycle_angle += PI/8
 	
-	$RichText.set_position(Vector2(left_corneroid_x, center.y - inner_height/2)) #tip.x - 100, tip.y - 160))
+	$RichText.set_position(Vector2(0, 0)) #tip.x - 100, tip.y - 160))
 	self.set_polygon(poly_data)
 	poly_data.append(poly_data[0])
 	self.polygon_points = poly_data
-	# TODO: Add separate polygons for the bubble trail
+	# TODO: This doesn't have the trail yet. Add separate polygons for the bubble trail
 	
 func _draw():
 	draw_polyline(self.polygon_points, Color.BLACK, 2)
 
-func draw_speech_balloon(text, tail_is_left):
+func draw_speech_balloon(text, top_left_point, tail_tip_point):
 	var richtext
 	
 	#self.set_position(tip_pos.position)
@@ -144,7 +134,7 @@ func draw_speech_balloon(text, tail_is_left):
 	self.visible = true
 	richtext.visible = true
 	self.tail_is_left = tail_is_left
-	self.calc_balloon_polygon(0)
+	self.calc_balloon_polygon(top_left_point, tail_tip_point)
 	# TODO: Calculate size of balloon from size of text
 	
 	# Move the rich text label up in here

@@ -30,11 +30,17 @@ position = Vector2(118.59705, 386)
 scale = Vector2(0.077256605, 0.07725659)
 texture = ExtResource("4_oddb6")
 
-[node name="Position2DB" type="Marker2D" parent="."]
+[node name="RightBalloonTailTip" type="Marker2D" parent="."]
 position = Vector2(309, 289)
 
-[node name="Position2DA" type="Marker2D" parent="."]
+[node name="RightBalloonTopLeft" type="Marker2D" parent="."]
+position = Vector2(333, 105)
+
+[node name="LeftBalloonTailTip" type="Marker2D" parent="."]
 position = Vector2(206, 305)
+
+[node name="LeftBalloonTopLeft" type="Marker2D" parent="."]
+position = Vector2(93, 100)
 
 [node name="Timer" type="Timer" parent="."]
 autostart = true
