@@ -12,7 +12,7 @@ var dialog1 = [
 	
 	{"Name": "Yuki",
 	"Expression": "Disappointed",
-	"Position": "2",
+	"Position": "0",
 	"Text": "Ummmm...."},
 
 ]
@@ -41,7 +41,7 @@ var dialog1 = [
 var a_to_b_dlog = [
 	{"Name": "Yuki",
 	"Expression": "Cringe",
-	"Position": "2",	
+	"Position": "0",	
 	"Text": "I picked choice 1 from A"},
 	
 	{"Name": "Fudai",
@@ -53,7 +53,7 @@ var a_to_b_dlog = [
 var a_to_c_dlog = [
 	{"Name": "Yuki",
 	"Expression": "Cringe",
-	"Position": "2",	
+	"Position": "0",	
 	"Text": "I picked choice 2 from A"},
 	
 	{"Name": "Fudai",
@@ -65,7 +65,7 @@ var a_to_c_dlog = [
 var b_to_a_dlog = [
 	{"Name": "Yuki",
 	"Expression": "Cringe",
-	"Position": "2",	
+	"Position": "0",	
 	"Text": "I picked choice 1 from B"},
 	
 	{"Name": "Fudai",
@@ -76,7 +76,7 @@ var b_to_a_dlog = [
 var b_to_c_dlog = [
 	{"Name": "Yuki",
 	"Expression": "Cringe",
-	"Position": "2",	
+	"Position": "0",	
 	"Text": "I picked choice 2 from B"},
 	
 	{"Name": "Fudai",
@@ -87,7 +87,7 @@ var b_to_c_dlog = [
 var c_to_a_dlog = [
 	{"Name": "Yuki",
 	"Expression": "Cringe",
-	"Position": "2",	
+	"Position": "0",	
 	"Text": "I picked choice 3 from C"},
 	
 	{"Name": "Fudai",
@@ -98,7 +98,7 @@ var c_to_a_dlog = [
 var c_to_end_dlog = [
 	{"Name": "Yuki",
 	"Expression": "Cringe",
-	"Position": "2",	
+	"Position": "0",	
 	"Text": "I picked choice 4 from C"},
 	
 	{"Name": "Fudai",
@@ -108,7 +108,7 @@ var c_to_end_dlog = [
 	
 	{"Name": "Yuki",
 	"Expression": "Cringe",
-	"Position": "2",	
+	"Position": "0",	
 	"Text": "Yeah, end of conversation."}
 ]
 

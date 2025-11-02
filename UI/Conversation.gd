@@ -41,7 +41,8 @@ var current_panel = null
 # pick one of your other conversation moves
 
 # Will instantiate copies of PanelScene:
-var PanelScene = preload("res://UI/Panl.tscn")
+var PanelScene_AB = preload("res://UI/Panel_AB.tscn")
+var PanelScene_ABA = preload("res://UI/Panel_ABA.tscn")
 var ConvoTopic = load("res://UI/ConvoTopic.gd").new()
 
 func _ready():	
@@ -99,8 +100,8 @@ func start_conversation(node_name):
 	self.start_exchange(exchange[0], exchange[1])
 	
 func randomize_sprites(panel):
-	var yuki = panel.get_node("Yuki")
-	var sayuri = panel.get_node("Sayuri")
+	var yuki = panel.get_node("Character1")
+	var sayuri = panel.get_node("Character2")
 	var background = panel.get_node("TextureRect")
 	
 	var yuki_moods = ["yuki_amused.jpg", "yuki_bored.jpg", "yuki_fake_smile.jpg", "yuki_sus.jpg", "yuki_bad_realization.jpg", "yuki_curious.jpg", "yuki_idea.jpg", "yuki_taken_aback.jpg"]
@@ -113,8 +114,14 @@ func randomize_sprites(panel):
 	background.size = Vector2(500, 500)
 	
 func start_exchange(dialog, next_state):
-
-	self.current_panel = PanelScene.instantiate()
+	# Choose panel scene to instantiate based on how much dialogue
+	# there is and how many characters are talking:
+	print("Length of dialog is ", len(dialog))
+	if len(dialog) == 2:
+		self.current_panel = PanelScene_AB.instantiate()
+	else:
+		self.current_panel = PanelScene_ABA.instantiate()
+	
 	var index = len(self.panel_history)
 	var row = floor( index / 3 )
 	var column = index % 3
@@ -140,7 +147,7 @@ func get_yuki_special_moves(interlocutor):
 	var infodump_dialog = [
 		{"Name": "Yuki",
 		"Expression": "Excited",
-		"Position": "2",	
+		"Position": "0",	
 		"Text": "Did you know that (random fact) and (other random fact?)"},
 	
 		{"Name": interlocutor,
@@ -150,18 +157,18 @@ func get_yuki_special_moves(interlocutor):
 	
 		{"Name": "Yuki",
 		"Expression": "Cringe",
-		"Position": "2",	
+		"Position": "0",	
 		"Text": "It's not but it's really cool!"}
 	]
 	var kokuhaku_dialog = [
 		{"Name": "Yuki",
 		"Expression": "Embarassed",
-		"Position": "2",
+		"Position": "0",
 		"Balloon": "Thought",
 		"Text": "You can't possibly kokuhaku here! You are within panopticon range"},
 		{"Name": "Yuki",
 		"Expression": "Embarassed",
-		"Position": "2",
+		"Position": "0",
 		"Balloon": "Thought",
 		"Text": "And second you don't have enough spoons"}
 

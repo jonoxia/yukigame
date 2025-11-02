@@ -2,6 +2,8 @@ extends Polygon2D
 
 signal tween_finished
 
+var tail_tip_relative = null
+
 var times_floated_up = 0
 var inner_width
 var inner_height
@@ -17,6 +19,9 @@ var fixed_width = 80
 var margin = 20
 var style = "normal"
 
+func _ready():
+	self.tail_tip_relative =  $TailTip.position
+
 func parellipse(a, b, t):
 	# Ellipse in parametric: x = a cos(t)   y = b sin(t)  as t goes 0 to 2pi
 	return Vector2(a * cos(t), b * sin(t))
@@ -24,22 +29,20 @@ func parellipse(a, b, t):
 func set_style(new_style):
 	self.style = new_style
 
-func calc_balloon_polygon(top_left_point, tail_tip_point):
+func calc_balloon_polygon():
 	if self.style == "normal":
-		calc_normal_balloon_polygon(top_left_point, tail_tip_point)
+		calc_normal_balloon_polygon()
 	elif self.style == "Thought":
-		calc_thought_cloud_polygon(top_left_point, tail_tip_point)
+		calc_thought_cloud_polygon()
 	
-func calc_normal_balloon_polygon(top_left_point, tail_tip_point):
+func calc_normal_balloon_polygon():
 	var poly_data = PackedVector2Array()
 	var poly_coordinates
-	
-	var tail_tip_relative = tail_tip_point - top_left_point
 	
 	var angle_param = 0 # will go up to 2pi
 	var angle_step = PI/16
 	var ellipse_vector = null
-		
+
 	var tl = Vector2(0, 0)
 	var tr = Vector2(inner_width, 0)
 	var bl = Vector2(0,  inner_height)
@@ -58,7 +61,7 @@ func calc_normal_balloon_polygon(top_left_point, tail_tip_point):
 	#  then keep angle the same and replace br with tail base right
 	poly_data.append(tail_base + Vector2(tail_fatness/2, 0) + ellipse_vector)
 	# then add tail tip and tail base left
-	poly_data.append(tail_tip_relative) # tail tip
+	poly_data.append(self.tail_tip_relative) # tail tip
 	poly_data.append(tail_base + Vector2(-tail_fatness/2, 0) + ellipse_vector)
 	# then go over to bl plus vector
 	poly_data.append(bl + ellipse_vector)
@@ -94,7 +97,7 @@ func calc_normal_balloon_polygon(top_left_point, tail_tip_point):
 	poly_data.append(poly_data[0]) # Repeat last point to close it up
 	self.polygon_points = poly_data
 	
-func calc_thought_cloud_polygon(top_left_point, tail_tip_point):
+func calc_thought_cloud_polygon():
 	var poly_data = PackedVector2Array()
 	
 	var total_width = inner_width + ellipse_a
@@ -128,7 +131,7 @@ func calc_thought_cloud_polygon(top_left_point, tail_tip_point):
 func _draw():
 	draw_polyline(self.polygon_points, Color.BLACK, 2)
 
-func draw_speech_balloon(text, top_left_point, tail_tip_point):
+func draw_speech_balloon(text):
 	var richtext
 	
 	#self.set_position(tip_pos.position)
@@ -177,7 +180,7 @@ func draw_speech_balloon(text, top_left_point, tail_tip_point):
 	#	tail_tip_point = tail_tip_point + Vector2(0, 50)
 	richtext.size = Vector2(richtext.get_content_width(), richtext.get_content_height())
 	
-	self.calc_balloon_polygon(top_left_point, tail_tip_point)
+	self.calc_balloon_polygon()
 	
 	# Move the rich text label up in here
 	richtext.set_position(Vector2(margin-self.ellipse_a, margin-self.ellipse_b))

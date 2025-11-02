@@ -19,37 +19,33 @@ func set_text_resource(text_resource):
 	self.text_resource = text_resource
 	
 func continue_exchange():
-	var new_balloon_parent_node
-	var new_balloon_tail_tip
 	if self.exchange_index < self.text_resource.size():
 		self.active = true
 		self.finished = false
-		var next_balloon = self.text_resource[self.exchange_index]
-		if next_balloon["Position"] == "1":
-			new_balloon_parent_node = $LeftBalloonTopLeft
-			new_balloon_tail_tip = $LeftBalloonTailTip
-		else:
-			new_balloon_parent_node = $RightBalloonTopLeft
-			new_balloon_tail_tip = $RightBalloonTailTip
+		var next_balloon_data = self.text_resource[self.exchange_index]
+		var balloon_candidates = []
+		for child: Node in self.get_children():
+			if child is Polygon2D:
+				balloon_candidates.push_back(child)
+		#var balloon_index = int(next_balloon_data["Position"])
+		var new_balloon = balloon_candidates[ self.exchange_index ]
 		
 		# All previous balloons float upward
-		for balloon in self.balloon_queue:
-			balloon.float_upward()
-		var new_balloon = SpeechBalloonScene.instantiate()
+		#for balloon in self.balloon_queue:
+		#	balloon.float_upward()
+		#var new_balloon = SpeechBalloonScene.instantiate()
 		
-		if next_balloon.has("Balloon"):
-			new_balloon.set_style(next_balloon["Balloon"])
+		if next_balloon_data.has("Balloon"):
+			new_balloon.set_style(next_balloon_data["Balloon"])
 		
 		# TODO is there a way to pass args to instance?
 		#$SpeechBalloonGroup.add_child(new_balloon)
-		new_balloon_parent_node.add_child(new_balloon)
+		#new_balloon_parent_node.add_child(new_balloon)
 		balloon_queue.append(new_balloon)
 		
 		new_balloon.connect("tween_finished", Callable(self, "on_tween_finished"))
 	
-		new_balloon.draw_speech_balloon(next_balloon["Text"],
-						new_balloon_parent_node.position,
-						new_balloon_tail_tip.position)
+		new_balloon.draw_speech_balloon(next_balloon_data["Text"])
 		# TODO: Move all previous balloons in the ballon_queue
 		# upward, and delete any ones that scroll off screen
 		self.exchange_index += 1

@@ -1,0 +1,47 @@
+[gd_scene load_steps=6 format=3 uid="uid://ca8fnevqsx5sv"]
+
+[ext_resource type="Texture2D" uid="uid://b61bs5ctm5imk" path="res://UI/panel_border.png" id="1_6toxp"]
+[ext_resource type="Script" uid="uid://b88vnms63joka" path="res://UI/Panel.gd" id="2_bfmso"]
+[ext_resource type="Texture2D" uid="uid://brapyvlvovmcg" path="res://Player/FacialExpressions/yuki_sus.jpg" id="3_35tnm"]
+[ext_resource type="Texture2D" uid="uid://s456en46t3kk" path="res://Player/FacialExpressions/sayuri_like_and_subscribe.jpg" id="4_ijm6p"]
+[ext_resource type="PackedScene" uid="uid://bx66kiueadtj5" path="res://UI/SpeechBalloon.tscn" id="5_kjnlf"]
+
+[node name="NinePatchRect" type="NinePatchRect"]
+texture = ExtResource("1_6toxp")
+patch_margin_left = 8
+patch_margin_top = 8
+patch_margin_right = 8
+patch_margin_bottom = 8
+script = ExtResource("2_bfmso")
+
+[node name="TextureRect" type="TextureRect" parent="."]
+layout_mode = 0
+offset_right = 518.0
+offset_bottom = 499.0
+expand_mode = 1
+stretch_mode = 1
+
+[node name="Character1" type="Sprite2D" parent="."]
+position = Vector2(376, 384.00003)
+scale = Vector2(0.07019046, 0.07019046)
+texture = ExtResource("3_35tnm")
+
+[node name="Character2" type="Sprite2D" parent="."]
+position = Vector2(118.59705, 386)
+scale = Vector2(0.077256605, 0.07725659)
+texture = ExtResource("4_ijm6p")
+
+[node name="SpeechBalloon" parent="." instance=ExtResource("5_kjnlf")]
+position = Vector2(284, 87)
+
+[node name="TailTip" type="Marker2D" parent="SpeechBalloon"]
+position = Vector2(47, 180)
+
+[node name="SpeechBalloon2" parent="." instance=ExtResource("5_kjnlf")]
+position = Vector2(136, 85)
+
+[node name="TailTip" type="Marker2D" parent="SpeechBalloon2"]
+position = Vector2(11, 189)
+
+[node name="Timer" type="Timer" parent="."]
+autostart = true
