@@ -3,14 +3,18 @@ extends Polygon2D
 signal tween_finished
 
 var times_floated_up = 0
-var tail_is_left = false
-var inner_width = 40
-var inner_height = 100
-var ellipse_a = 60
-var ellipse_b = 80
+var inner_width
+var inner_height
+var ellipse_a
+var ellipse_b
 var text_tween = null
 var polygon_points = []
 
+# Global style settings for speech balloons:
+var tail_fatness = 28
+var font = preload("res://Fonts/Takadung-pge5O.otf")
+var fixed_width = 80
+var margin = 20
 var style = "normal"
 
 func parellipse(a, b, t):
@@ -52,10 +56,10 @@ func calc_normal_balloon_polygon(top_left_point, tail_tip_point):
 		ellipse_vector = parellipse(ellipse_a, ellipse_b, angle_param)
 		poly_data.append(br + ellipse_vector)
 	#  then keep angle the same and replace br with tail base right
-	poly_data.append(tail_base + Vector2(20, 0) + ellipse_vector)
+	poly_data.append(tail_base + Vector2(tail_fatness/2, 0) + ellipse_vector)
 	# then add tail tip and tail base left
 	poly_data.append(tail_tip_relative) # tail tip
-	poly_data.append(tail_base + Vector2(-20, 0) + ellipse_vector)
+	poly_data.append(tail_base + Vector2(-tail_fatness/2, 0) + ellipse_vector)
 	# then go over to bl plus vector
 	poly_data.append(bl + ellipse_vector)
 	# then step t from pi/4 to pi/2, at each step adding bl plus vector
@@ -82,7 +86,7 @@ func calc_normal_balloon_polygon(top_left_point, tail_tip_point):
 	#poly_data = [tl, tr, br, bl]
 	#poly_coordinates = [[0, 0], [tail_base_1, -80], [left_corneroid_x, -80], [left_corneroid_x, -160],
 	#					[left_corneroid_x + width, -160], [left_corneroid_x + width, -80], [tail_base_1 + 20, -80]]
-	$RichText.set_position(Vector2(tl.x - ellipse_a/2, tl.y)) #tip.x - 100, tip.y - 160))
+	#$RichText.set_position(Vector2(tl.x - ellipse_a/2, tl.y)) #tip.x - 100, tip.y - 160))
 
 	#for subarray in poly_coordinates:
 	#	poly_data.append(Vector2(subarray[0], subarray[1]))
@@ -130,19 +134,57 @@ func draw_speech_balloon(text, top_left_point, tail_tip_point):
 	#self.set_position(tip_pos.position)
 	#tip = tip_pos.position
 	richtext = $RichText
-		
+	richtext.add_theme_font_override("normal_font", font)
 	self.visible = true
 	richtext.visible = true
-	self.tail_is_left = tail_is_left
+	richtext.text = text
+	#richtext.custom_minimum_size.x = fixed_width # Useless claude suggestion
+	richtext.size.x = fixed_width
+	richtext.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	
+	#richtext.queue_redraw() # Useless claude suggestion
+	#await get_tree().process_frame
+	#await get_tree().process_frame
+	print("Richtext get line count is ")
+	print(richtext.get_line_count())
+	print("Richtext get content height is ", richtext.get_content_height())
+	var total_height_needed = richtext.get_content_height() + 2 * margin
+	# There is a bug(?) here where sometimes the text dispalyed in-game is
+	# wrapped to 1 more line than what get_line_count() says. The height of
+	# the bubble is correct for the get_line_count() number of lines, but since
+	# it wraps to one extra line, it goes into the bottom margin and looks bad.
+	# Unsure how to diagnose or fix this.
+	
+	richtext.visible_ratio = 0
+	
+	print("Richtext get content width is ", richtext.get_content_width())
+	
+	self.inner_height = total_height_needed * 0.4
+	self.ellipse_b = total_height_needed * 0.3
+	# Seems that get_content_height is wrong sometimes - it says a 1-line balloon
+	# and a 3-line balloon are both 2 lines and 46 pixels height... ???
+	var total_width_needed = richtext.get_content_width() + 2 * margin
+	self.inner_width = total_width_needed * 0.4
+	self.ellipse_a = total_width_needed * 0.3
+	print("Inner width is ", self.inner_width)
+	print("Inner height is ", self.inner_height)
+	print("ellipse A is ", self.ellipse_a)
+	print("ellipse B is ", self.ellipse_b)
+	print(self.inner_width + self.ellipse_a*2, " should equal ",richtext.get_content_width(), " plus 40 margin" )
+	print(self.inner_height +  self.ellipse_b*2, " should equal ",richtext.get_content_height(), " plus 40 margin" )
+	#if (total_height_needed > tail_tip_point.y - top_left_point.y):
+	#	self.position = self.position + Vector2(0, -50)
+	#	tail_tip_point = tail_tip_point + Vector2(0, 50)
+	richtext.size = Vector2(richtext.get_content_width(), richtext.get_content_height())
+	
 	self.calc_balloon_polygon(top_left_point, tail_tip_point)
-	# TODO: Calculate size of balloon from size of text
 	
 	# Move the rich text label up in here
+	richtext.set_position(Vector2(margin-self.ellipse_a, margin-self.ellipse_b))
 	
-	richtext.set_size(Vector2(self.inner_width + self.ellipse_a, self.inner_height + self.ellipse_b))
+	#richtext.set_size(Vector2(self.inner_width + self.ellipse_a, self.inner_height + self.ellipse_b))
 	
-	richtext.text = text
-	richtext.visible_ratio = 0
+	
 	var text_tween = self.create_tween()
 	text_tween.tween_property(richtext, "visible_ratio", 1, 2)
 	text_tween.tween_callback(self._on_Text_tween_completed)

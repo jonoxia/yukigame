@@ -179,7 +179,7 @@ func move_camera_to_panel(panel):
 	print(camera.is_current())
 	var tween = self.create_tween()
 	tween.set_ease(Tween.EASE_OUT)
-		
+
 	var final_pos = panel.get_position() + Vector2(-500, -100)
 	#var final_pos = camera.get_position() + Vector2(-500, 0)
 	tween.tween_property(camera, "position", final_pos, 0.3)
