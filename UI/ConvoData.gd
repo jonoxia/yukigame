@@ -4,18 +4,9 @@ extends Node
 # needed because it's always yuki one side, the other
 # person on the other.
 var dialog1 = [
-	
-	{"Name": "Fudai",
-	"Expression": "Fake Cheerful",
-	"Position": "1",
-	"Text": "hi, what's up?"},
-	
-	{"Name": "Yuki",
-	"Expression": "Disappointed",
-	"Position": "0",
-	"Text": "Ummmm...."},
-
-]
+	"Sayuri, like_and_subscribe: Hi, what's up?",
+	"Yuki, bored: Ummm...."
+]#"yuki_bored.jpg"
 
 # complain that he's not finishing his work
 # get him to follow you to an isolated location ("I have gundam model kits /
@@ -39,77 +30,31 @@ var dialog1 = [
 
 
 var a_to_b_dlog = [
-	{"Name": "Yuki",
-	"Expression": "Cringe",
-	"Position": "0",	
-	"Text": "I picked choice 1 from A"},
-	
-	{"Name": "Fudai",
-	"Expression": "Cringe",
-	"Position": "1",	
-	"Text": "Going to state B"}
+	"Yuki, xxx: I picked choice 1 from A",
+	"Sayuri, xxx: Going to state B"
 ]
 
 var a_to_c_dlog = [
-	{"Name": "Yuki",
-	"Expression": "Cringe",
-	"Position": "0",	
-	"Text": "I picked choice 2 from A"},
-	
-	{"Name": "Fudai",
-	"Expression": "Cringe",
-	"Position": "1",	
-	"Text": "Going to state C"}
+	"Yuki, xxx: I picked choice 2 from A",
+	"Sayri, xxx: Going to state C"
 ]
 
 var b_to_a_dlog = [
-	{"Name": "Yuki",
-	"Expression": "Cringe",
-	"Position": "0",	
-	"Text": "I picked choice 1 from B"},
-	
-	{"Name": "Fudai",
-	"Expression": "Cringe",
-	"Position": "1",	
-	"Text": "Going back to state A"}
+	"Yuki, xxx: I picked choice 1 from B",
+	"Sayuri, xxx: Going back to state A"
 ]
 var b_to_c_dlog = [
-	{"Name": "Yuki",
-	"Expression": "Cringe",
-	"Position": "0",	
-	"Text": "I picked choice 2 from B"},
-	
-	{"Name": "Fudai",
-	"Expression": "Cringe",
-	"Position": "1",	
-	"Text": "Going to state C"}
+	"Yuki, xxx: I picked choice 2 from B",
+	"Sayuri, xxx: Going to state C"
 ]
 var c_to_a_dlog = [
-	{"Name": "Yuki",
-	"Expression": "Cringe",
-	"Position": "0",	
-	"Text": "I picked choice 3 from C"},
-	
-	{"Name": "Fudai",
-	"Expression": "Cringe",
-	"Position": "1",	
-	"Text": "Going back to state A"}
+	"Yuki, xxx: I picked choice 3 from C",
+    "Sayuri, xxx: Going back to state A"
 ]
 var c_to_end_dlog = [
-	{"Name": "Yuki",
-	"Expression": "Cringe",
-	"Position": "0",	
-	"Text": "I picked choice 4 from C"},
-	
-	{"Name": "Fudai",
-	"Expression": "Cringe",
-	"Position": "1",	
-	"Text": "End of the conversation?"},
-	
-	{"Name": "Yuki",
-	"Expression": "Cringe",
-	"Position": "0",	
-	"Text": "Yeah, end of conversation."}
+	"Yuki, taken_aback: I picked choice 4 from C",
+	"Sayuri, disappointed: End of the conversation?",
+	"Yuki, taken_aback: Yeah, end of conversation."
 ]
 
 var convo_map = {

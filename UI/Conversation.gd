@@ -43,6 +43,7 @@ var current_panel = null
 # Will instantiate copies of PanelScene:
 var PanelScene_AB = preload("res://UI/Panel_AB.tscn")
 var PanelScene_ABA = preload("res://UI/Panel_ABA.tscn")
+var PanelScene_AA = preload("res://UI/Panel_AA.tscn")
 var ConvoTopic = load("res://UI/ConvoTopic.gd").new()
 
 func _ready():	
@@ -98,29 +99,34 @@ func start_conversation(node_name):
 	# examine whether convo_map["start"] is a dict or an array?pch
 	print("Starting exchange with next state = " + exchange[1])
 	self.start_exchange(exchange[0], exchange[1])
-	
-func randomize_sprites(panel):
-	var yuki = panel.get_node("Character1")
-	var sayuri = panel.get_node("Character2")
-	var background = panel.get_node("TextureRect")
-	
-	var yuki_moods = ["yuki_amused.jpg", "yuki_bored.jpg", "yuki_fake_smile.jpg", "yuki_sus.jpg", "yuki_bad_realization.jpg", "yuki_curious.jpg", "yuki_idea.jpg", "yuki_taken_aback.jpg"]
-	var sayuri_moods = ["sayuri_disappointed.jpg", "sayuri_scary.jpg", "sayuri_calculating.jpg", "sayuri_like_and_subscribe.jpg"]
-	
-	var panel_textures = ["bubbles_screentone.jpg", "burst_screentone.jpg", "grainy_screentone.jpg", "hearts_screentone.jpg", "sakura_screentone.jpg",]
-	yuki.texture = load("res://Player/FacialExpressions/" + yuki_moods.pick_random())
-	sayuri.texture = load("res://Player/FacialExpressions/" + sayuri_moods.pick_random())
-	background.texture = load("res://Backgrounds/" + panel_textures.pick_random())
-	background.size = Vector2(500, 500)
-	
+
+func count_distinct_characters(dialog):
+	var unique_headers = []
+	for line in dialog:
+		var header = line.split(":")[0]
+		if "(" in header:
+			header = header.split("(")[0]
+		if len(unique_headers) == 0 or !(header in unique_headers):
+			unique_headers.append(header)
+	return len(unique_headers)
+
 func start_exchange(dialog, next_state):
 	# Choose panel scene to instantiate based on how much dialogue
 	# there is and how many characters are talking:
-	print("Length of dialog is ", len(dialog))
-	if len(dialog) == 2:
+	var num_balloons = len(dialog)
+	var num_charas = self.count_distinct_characters(dialog)
+	print("Looking for layout for num_chars =", num_charas)
+	print(" and num_balloons = ", num_balloons)
+	# I wonder if I could just have it iterate all the panel scenes looking for one
+	# with correct number of charas and dialog balloons and then take that one?
+	if num_charas == 1:
+		self.current_panel = PanelScene_AA.instantiate()
+	elif num_charas == 2 and num_balloons == 3:
+		self.current_panel = PanelScene_ABA.instantiate()
+	elif num_charas == 2 and num_balloons == 2:
 		self.current_panel = PanelScene_AB.instantiate()
 	else:
-		self.current_panel = PanelScene_ABA.instantiate()
+		print("No panel layout found!")
 	
 	var index = len(self.panel_history)
 	var row = floor( index / 3 )
@@ -130,7 +136,6 @@ func start_exchange(dialog, next_state):
 	self.panel_history.append(self.current_panel)
 	$CanvasLayer/CurrentPage.add_child(self.current_panel)
 	self.current_panel.set_text_resource(dialog)
-	self.randomize_sprites(self.current_panel)
 	self.current_panel.connect("exchange_ended", self._on_end_exchange)
 	# TODO will it cause any problem that multiple old panels could still be connected?
 	
@@ -145,33 +150,13 @@ func start_exchange(dialog, next_state):
 func get_yuki_special_moves(interlocutor):
 	# TODO move this to the global yuki object??? because it depends on yuki's development
 	var infodump_dialog = [
-		{"Name": "Yuki",
-		"Expression": "Excited",
-		"Position": "0",	
-		"Text": "Did you know that (random fact) and (other random fact?)"},
-	
-		{"Name": interlocutor,
-		"Expression": "Cringe",
-		"Position": "1",	
-		"Text": "Um how is that at all relevant?"}, # TODO this should depend on who you talking to
-	
-		{"Name": "Yuki",
-		"Expression": "Cringe",
-		"Position": "0",	
-		"Text": "It's not but it's really cool!"}
+		"Yuki, amused: Did you know that (random fact) and (other random fact?)",
+		"Sayuri, disappointed: Um how is that at all relevant?",
+		"Yuki, amused: It's not but it's really cool!"
 	]
 	var kokuhaku_dialog = [
-		{"Name": "Yuki",
-		"Expression": "Embarassed",
-		"Position": "0",
-		"Balloon": "Thought",
-		"Text": "You can't possibly kokuhaku here! You are within panopticon range"},
-		{"Name": "Yuki",
-		"Expression": "Embarassed",
-		"Position": "0",
-		"Balloon": "Thought",
-		"Text": "And second you don't have enough spoons"}
-
+		"Yuki, fake_smile(Thought): You can't possibly kokuhaku here! You are within panopticon range",
+		"Yuki, fake_smile(Thought): And second you don't have enough spoons"
 	]
 	var special_moves = {
 			"Infodump": [infodump_dialog, "A"] # how do we encode what state this takes the conversation to?

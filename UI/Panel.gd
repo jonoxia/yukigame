@@ -16,7 +16,50 @@ func _ready():
 	self.active = true
 	
 func set_text_resource(text_resource):
-	self.text_resource = text_resource
+	# text_resource is an array of strings.
+	# Each string is like:
+	# Speaker, mood: dialog text"
+	# or
+	# Speaker, mood (style): dialog text"
+	self.text_resource = []
+	var unique_charas = []
+	for line: String in text_resource:
+		var parts = line.split(":") # Currently assumes no second ":" exists
+		var header = parts[0]
+		var body = parts[1]
+		var chara_and_mood = ""
+		var balloon_style = null
+		if "(" in header:
+			chara_and_mood = header.split("(")[0]
+			balloon_style = header.split("(")[1].replace(")", "")
+		else:
+			chara_and_mood = header
+		if len(unique_charas) == 0 or unique_charas[-1] != chara_and_mood:
+			unique_charas.append(chara_and_mood)
+		var parsed_speech_data = {
+			"Name": chara_and_mood.split(",")[0],
+			"Expression": chara_and_mood.split(",")[1],
+			"Text": body
+		}
+		if balloon_style != null:
+			parsed_speech_data["Balloon"] = balloon_style
+		self.text_resource.append(parsed_speech_data)
+		
+	# Next is setting graphics resource:
+	# Whenever a character has a new mood there must be a new panel.
+	# Unique charas must be same length as number of Sprite2Ds in my children
+	var character_index = 0
+	for child: Node in self.get_children():
+		if child is Sprite2D:
+			var char_img = unique_charas[character_index].to_lower().replace(", ", "_") + ".jpg"
+			child.texture = load("res://Player/FacialExpressions/" + char_img)
+			character_index += 1
+	
+	var background = self.get_node("TextureRect")
+	var panel_textures = ["bubbles_screentone.jpg", "burst_screentone.jpg", "grainy_screentone.jpg", "hearts_screentone.jpg", "sakura_screentone.jpg",]
+	background.texture = load("res://Backgrounds/" + panel_textures.pick_random())
+	background.size = Vector2(500, 500) # TODO: get the size from the .tscn being instantiated?
+	# Or set dynamically based on number of charas, amount of text, etc.
 	
 func continue_exchange():
 	if self.exchange_index < self.text_resource.size():
