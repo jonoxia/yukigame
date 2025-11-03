@@ -106,8 +106,8 @@ func calc_thought_cloud_polygon():
 	var center = Vector2(inner_width/2, inner_height/2 )
 		
 	var cycle_angle = 0
-	var lump_size = 80 #inner_width/5.0
-	var lump_number = 36
+	var lump_size = 36 #inner_width/5.0
+	var lump_number = 32
 	
 	for cycle in range(16):
 		var epicycle_center = center + parellipse(total_width/2, total_height, cycle_angle)
@@ -128,8 +128,29 @@ func calc_thought_cloud_polygon():
 	self.polygon_points = poly_data
 	# TODO: This doesn't have the trail yet. Add separate polygons for the bubble trail
 	
+	var tail_base = center + Vector2(0, inner_height/2 )
+	var trail_direction = self.tail_tip_relative - tail_base
+	for i in range(3):
+		var ratio = 0.3 + i*0.2
+		var radius = 15 - i*3
+		var bubble_center = tail_base + trail_direction * ratio
+		var bubble = Polygon2D.new()
+		var bubble_data = PackedVector2Array()
+		var bubble_angle = 0
+		for cycle in range(16):
+			var bubble_pt = bubble_center + parellipse(radius, radius, bubble_angle)
+			bubble_data.append(bubble_pt)
+			bubble_angle += PI/8
+		bubble_data.append(bubble_data[0])
+		bubble.set_polygon(bubble_data)
+		# Isn't there an easier way to make a circle?
+		self.add_child(bubble)
+	
 func _draw():
 	draw_polyline(self.polygon_points, Color.BLACK, 2)
+	for node in self.get_children():
+		if node is Polygon2D:
+			draw_polyline(node.get_polygon(), Color.BLACK, 2)
 
 func draw_speech_balloon(text):
 	var richtext

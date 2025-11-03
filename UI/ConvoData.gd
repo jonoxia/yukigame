@@ -30,26 +30,26 @@ var dialog1 = [
 
 
 var a_to_b_dlog = [
-	"Yuki, xxx: I picked choice 1 from A",
-	"Sayuri, xxx: Going to state B"
+	"Yuki, idea: I picked choice 1 from A",
+	"Sayuri, like_and_subscribe: Going to state B"
 ]
 
 var a_to_c_dlog = [
-	"Yuki, xxx: I picked choice 2 from A",
-	"Sayri, xxx: Going to state C"
+	"Yuki, sus: I picked choice 2 from A",
+	"Sayuri, calculating: Going to state C"
 ]
 
 var b_to_a_dlog = [
-	"Yuki, xxx: I picked choice 1 from B",
-	"Sayuri, xxx: Going back to state A"
+	"Yuki, bad_realization: I picked choice 1 from B",
+	"Sayuri, calculating: Going back to state A"
 ]
 var b_to_c_dlog = [
-	"Yuki, xxx: I picked choice 2 from B",
-	"Sayuri, xxx: Going to state C"
+	"Yuki, curious: I picked choice 2 from B",
+	"Sayuri, disappointed: Going to state C"
 ]
 var c_to_a_dlog = [
-	"Yuki, xxx: I picked choice 3 from C",
-    "Sayuri, xxx: Going back to state A"
+	"Yuki, amused: I picked choice 3 from C",
+    "Sayuri, scary: Going back to state A"
 ]
 var c_to_end_dlog = [
 	"Yuki, taken_aback: I picked choice 4 from C",
