@@ -97,60 +97,60 @@ func calc_normal_balloon_polygon():
 	poly_data.append(poly_data[0]) # Repeat last point to close it up
 	self.polygon_points = poly_data
 	
+func _add_circle(bubble_center, radius):
+	var bubble = Polygon2D.new()
+	var bubble_data = PackedVector2Array()
+	var bubble_angle = 0
+	for cycle in range(16):
+		var bubble_pt = bubble_center + parellipse(radius, radius, bubble_angle)
+		bubble_data.append(bubble_pt)
+		bubble_angle += PI/8
+	bubble_data.append(bubble_data[0])
+	bubble.set_polygon(bubble_data)
+	# Isn't there an easier way to make a circle?
+	self.add_child(bubble)
+	
 func calc_thought_cloud_polygon():
+	# Thought cloud is a ring of circles, with one big borderless white ellipse in
+	# the center to cover up the inward side of the strokes of those circles.
 	var poly_data = PackedVector2Array()
 	
 	var total_width = inner_width + ellipse_a
-	var total_height = inner_height #+ ellipse_b
+	var total_height = inner_height + ellipse_b
 		
 	var center = Vector2(inner_width/2, inner_height/2 )
 		
 	var cycle_angle = 0
 	var lump_size = 36 #inner_width/5.0
-	var lump_number = 32
-	
-	for cycle in range(16):
-		var epicycle_center = center + parellipse(total_width/2, total_height, cycle_angle)
-		
-		var epicycle_angle = cycle_angle - PI/2
-		for epicycle in range(8):
-			var ellipse_vector = parellipse(lump_size*0.5, lump_size*0.4, epicycle_angle)
-			poly_data.append(epicycle_center + ellipse_vector)
-			epicycle_angle += PI/8
-		var ellipse_vector = parellipse(lump_size*0.5, lump_size*0.4, epicycle_angle)
-		poly_data.append(epicycle_center + ellipse_vector)
-			
-		cycle_angle += PI/8
+	var lump_number = 12
+	for cycle in range(lump_number):
+		var epicycle_center = center + parellipse(total_width/2, total_height/2, cycle_angle)
+		self._add_circle(epicycle_center, lump_size/2)
+		poly_data.append(epicycle_center)
+		cycle_angle += 2*PI/lump_number
 	
 	$RichText.set_position(Vector2(0, 0)) #tip.x - 100, tip.y - 160))
+	$RichText.set_z_index(10)
 	self.set_polygon(poly_data)
+	self.set_z_index(9)
 	poly_data.append(poly_data[0])
 	self.polygon_points = poly_data
-	# TODO: This doesn't have the trail yet. Add separate polygons for the bubble trail
 	
+	# Add the bubble trail:
 	var tail_base = center + Vector2(0, inner_height/2 )
 	var trail_direction = self.tail_tip_relative - tail_base
 	for i in range(3):
 		var ratio = 0.3 + i*0.2
 		var radius = 15 - i*3
 		var bubble_center = tail_base + trail_direction * ratio
-		var bubble = Polygon2D.new()
-		var bubble_data = PackedVector2Array()
-		var bubble_angle = 0
-		for cycle in range(16):
-			var bubble_pt = bubble_center + parellipse(radius, radius, bubble_angle)
-			bubble_data.append(bubble_pt)
-			bubble_angle += PI/8
-		bubble_data.append(bubble_data[0])
-		bubble.set_polygon(bubble_data)
-		# Isn't there an easier way to make a circle?
-		self.add_child(bubble)
+		self._add_circle(bubble_center, radius)
 	
 func _draw():
-	draw_polyline(self.polygon_points, Color.BLACK, 2)
 	for node in self.get_children():
 		if node is Polygon2D:
 			draw_polyline(node.get_polygon(), Color.BLACK, 2)
+	self.draw_polygon(self.get_polygon(), [Color.WHITE])
+	self.draw_polyline(self.polygon_points, Color.BLACK, 2)
 
 func draw_speech_balloon(text):
 	var richtext
