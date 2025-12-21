@@ -17,7 +17,6 @@ script = ExtResource("2_h3y78")
 layout_mode = 0
 offset_right = 40.0
 offset_bottom = 40.0
-expand_mode = 1
 stretch_mode = 1
 
 [node name="Character1" type="Sprite2D" parent="."]

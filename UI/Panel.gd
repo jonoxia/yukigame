@@ -56,7 +56,8 @@ func set_text_resource(text_resource):
 			character_index += 1
 	
 	var background = self.get_node("TextureRect")
-	var panel_textures = ["bubbles_screentone.jpg", "burst_screentone.jpg", "grainy_screentone.jpg", "hearts_screentone.jpg", "sakura_screentone.jpg",]
+	#var panel_textures = ["bubbles_screentone.jpg", "burst_screentone.jpg", "grainy_screentone.jpg", "hearts_screentone.jpg", "sakura_screentone.jpg",]
+	var panel_textures = ["office_bg_scan_1.png"]
 	background.texture = load("res://Backgrounds/" + panel_textures.pick_random())
 	background.size = Vector2(500, 500) # TODO: get the size from the .tscn being instantiated?
 	# Or set dynamically based on number of charas, amount of text, etc.

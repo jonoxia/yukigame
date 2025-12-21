@@ -57,15 +57,36 @@ var c_to_end_dlog = [
 	"Yuki, taken_aback: Yeah, end of conversation."
 ]
 
+var discover_bad_commit_dlog = [
+	
+];
+var investigate_commit_dlog = [
+	
+];
+var blame_nakamura_dlog = [
+	
+	
+];
+var bad_release_ending = [];
+
+var nakamura_casual_start = [];
+
+var not_enough_spoons_dlog = [];
+
+# Is there a better way to express this graph in text? some kinda yaml maybe?
 var convo_map = {
-	"start": [dialog1, "A"],
-	"A": {"choice1": [a_to_b_dlog, "B"],
-		  "choice2": [a_to_c_dlog, "C"]},
-	"B": {"choice1": [b_to_a_dlog, "A"],
+	"start": [discover_bad_commit_dlog, "bad_commit"],
+	"bad_commit": {"Figure out what this new code does": [investigate_commit_dlog, "testing_code"],
+		  "Figure out who dared shove this in": [blame_nakamura_dlog, ""]},
+	"testing_code": {"choice1": [b_to_a_dlog, "A"],
 		  "choice2": [b_to_c_dlog, "C"]},
-	"C": {"choice3": [c_to_a_dlog, "A"],
-		  "choice4": [c_to_end_dlog, null]
-		 }
+	"what_do_about_nakamura": {"Confront him immediately": [c_to_a_dlog, "not_enough_spoons"],
+		  "Go to the boss about it": [c_to_end_dlog, "escalate_boss"],
+		  "Not my problem. Ignore it": [bad_release_ending, null],
+		  "Nonchalantly sidle up to Nakamura": [nakamura_casual_start, "nakmaura_casual_intro"]
+		 },
+	"not_enough_spoons": [not_enough_spoons_dlog, "what_to_do_about_nakamura"],
+	
 }
 # behavior: state always starts at "start".
 # if state is a dict, offer those choices.
