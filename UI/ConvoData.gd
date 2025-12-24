@@ -6,7 +6,7 @@ extends Node
 var dialog1 = [
 	
 	{"Name": "Fudai",
-	"Expression": "Fake Cheerful",
+	"Expression": "neutral", #Fake Cheerful",
 	"Position": "1",
 	"Text": "hi, what's up?"},
 	
@@ -45,7 +45,7 @@ var a_to_b_dlog = [
 	"Text": "I picked choice 1 from A"},
 	
 	{"Name": "Fudai",
-	"Expression": "Cringe",
+	"Expression": "happy",
 	"Position": "1",	
 	"Text": "Going to state B"}
 ]
@@ -57,7 +57,7 @@ var a_to_c_dlog = [
 	"Text": "I picked choice 2 from A"},
 	
 	{"Name": "Fudai",
-	"Expression": "Cringe",
+	"Expression": "sad",
 	"Position": "1",	
 	"Text": "Going to state C"}
 ]

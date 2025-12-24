@@ -1,8 +1,8 @@
 [gd_scene load_steps=5 format=3 uid="uid://dg70g40nbq50d"]
 
-[ext_resource type="Script" path="res://UI/ConvoData.gd" id="1"]
-[ext_resource type="Script" path="res://UI/Conversation.gd" id="2"]
-[ext_resource type="Script" path="res://UI/SatoConvoData.gd" id="4"]
+[ext_resource type="Script" uid="uid://cb2yywgavb16a" path="res://UI/ConvoData.gd" id="1"]
+[ext_resource type="Script" uid="uid://bjc2nyaa2smue" path="res://UI/Conversation.gd" id="2"]
+[ext_resource type="Script" uid="uid://cpoybq35n83rh" path="res://UI/SatoConvoData.gd" id="4"]
 [ext_resource type="AudioStream" uid="uid://4fjkmhgkww2j" path="res://Music and Sounds/fight-or-flight.mp3" id="5"]
 
 [node name="ConversationUIRoot" type="Node"]

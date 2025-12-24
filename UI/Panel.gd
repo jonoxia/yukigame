@@ -4,10 +4,16 @@ signal exchange_ended
 
 var exchange_index = 0
 var SpeechBalloonScene = preload("res://UI/SpeechBalloon.tscn")
-var balloon_queue = []  # Move to be owned by panel
+var balloon_queue = [] 
 var finished
 var active
 var text_resource = null
+
+
+# Need to extend into multiple Panel subclasses. Some with one character, some with two.
+# semi-randomly choose one to instantiate.
+# Each one knows its own dimensions, so the camera knows how far to go (width of panel)
+# and we know how many panels fit in a row before we gotta go to the next row or page.
 
 # Called when the node enters the scene tree for the first time.
 func _ready():
@@ -17,6 +23,14 @@ func _ready():
 	
 func set_text_resource(text_resource):
 	self.text_resource = text_resource
+	
+	# set pictures too?
+	for xc_index in range(len(self.text_resource)):
+		var mood = self.text_resource[xc_index]["Expression"]
+		var speaker = self.text_resource[xc_index]["Name"]
+		#if speaker == "Fudai":
+		var img_name = "res://Portraits/sato_closeup_" + mood + ".png"
+		$Sato.set_texture(load(img_name))
 	
 func continue_exchange():
 	var new_balloon_parent_node
@@ -41,7 +55,6 @@ func continue_exchange():
 			new_balloon.set_style(next_balloon["Balloon"])
 		
 		# TODO is there a way to pass args to instance?
-		#$SpeechBalloonGroup.add_child(new_balloon)
 		new_balloon_parent_node.add_child(new_balloon)
 		balloon_queue.append(new_balloon)
 		

@@ -1,6 +1,6 @@
 [gd_scene load_steps=2 format=3 uid="uid://b7sb7viskj3fo"]
 
-[ext_resource type="Script" path="res://PlayerStats.gd" id="1"]
+[ext_resource type="Script" uid="uid://byddig1st5wa1" path="res://PlayerStats.gd" id="1"]
 
 [node name="PlayerStats" type="Control"]
 layout_mode = 3

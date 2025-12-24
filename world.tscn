@@ -1,12 +1,12 @@
 [gd_scene load_steps=11 format=3 uid="uid://cw4yww41crvfb"]
 
-[ext_resource type="PackedScene" path="res://World/Bush.tscn" id="1"]
-[ext_resource type="PackedScene" path="res://Player/Player.tscn" id="2"]
-[ext_resource type="PackedScene" path="res://Enemies/NPC.tscn" id="3"]
+[ext_resource type="PackedScene" uid="uid://bvi7y1sk1tc6c" path="res://World/Bush.tscn" id="1"]
+[ext_resource type="PackedScene" uid="uid://y0mu1rtv3o3h" path="res://Player/Player.tscn" id="2"]
+[ext_resource type="PackedScene" uid="uid://cywwd8y4jnmbh" path="res://Enemies/NPC.tscn" id="3"]
 [ext_resource type="AudioStream" uid="uid://dw3e736qgrvqt" path="res://Music and Sounds/relaxed.mp3" id="4"]
 [ext_resource type="Texture2D" uid="uid://c0obmuiv7j0um" path="res://World/sample4.png" id="5"]
-[ext_resource type="PackedScene" path="res://UI/Spoons UI.tscn" id="6"]
-[ext_resource type="Script" path="res://world.gd" id="7"]
+[ext_resource type="PackedScene" uid="uid://dg37graql0bmt" path="res://UI/Spoons UI.tscn" id="6"]
+[ext_resource type="Script" uid="uid://bvv8ygcsa7bkj" path="res://world.gd" id="7"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_0wi2g"]
 texture = ExtResource("5")

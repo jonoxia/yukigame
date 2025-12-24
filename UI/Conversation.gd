@@ -15,6 +15,8 @@ var npc = null
 var panel_history = []
 var current_panel = null
 
+const GUTTER_WIDTH = 10
+
 
 # Have a current conversation state, it presents you 
 # with some choices, each choice leads to an exchange, each
@@ -83,7 +85,7 @@ func start_conversation(node_name):
 	#	exchange = npc.get_agenda_exchange(agenda)
 	#else:
 	#	self.current_topic = null # null-topic = small talk?
-	#	exchange = npc.get_neutral_start_exchange()
+	#	exchange = npc.get_neutral_start_panel()
 		
 	# TODO repurpose "conversation state" variable such that it is either
 	# "yuki's turn to start an exchange about the topic",
@@ -96,19 +98,35 @@ func start_conversation(node_name):
 	# FUTURE TODO possible to go straight to a choice here maybe?
 	# examine whether convo_map["start"] is a dict or an array?pch
 	print("Starting exchange with next state = " + exchange[1])
-	self.start_exchange(exchange[0], exchange[1])
+	self.start_panel(exchange[0], exchange[1])
 	
 	
-func start_exchange(dialog, next_state):
-	
+func start_panel(dialog, next_state):
+	# TODO: choose one of several Panel types to instantiate.
+	# Query it about its size, instead of setting its size.
+	var left_edge
+	var previous_panel = null
+	if self.current_panel != null:
+		previous_panel = self.current_panel
+		left_edge = previous_panel.position.x
+	else:
+		left_edge = 800
 
 	self.current_panel = PanelScene.instantiate()
-	self.current_panel.position = Vector2(200 - 510*len(self.panel_history), 50)
 	self.current_panel.size = Vector2(500, 500)
+	
+	var y = 50
+	var x = left_edge - GUTTER_WIDTH - self.current_panel.size.x
+	if len(self.panel_history) > 2:
+		y = 50 + previous_panel.size.y + GUTTER_WIDTH
+		x = 800 - GUTTER_WIDTH - self.current_panel.size.x
+	
+	self.current_panel.position = Vector2(x, y)
+	
 	self.panel_history.append(self.current_panel)
 	$CanvasLayer/CurrentPage.add_child(self.current_panel)
 	self.current_panel.set_text_resource(dialog)
-	self.current_panel.connect("exchange_ended", self._on_end_exchange)
+	self.current_panel.connect("exchange_ended", self._on_end_panel)
 	# TODO will it cause any problem that multiple old panels could still be connected?
 	
 	hide_buttons()
@@ -155,7 +173,9 @@ func get_yuki_special_moves(interlocutor):
 	special_moves["Kokuhaku"] = [kokuhaku_dialog, "A"]
 	return special_moves
 
-func _on_end_exchange():
+
+
+func _on_end_panel():
 	
 	if self.next_state == null:
 		end_conversation()
@@ -165,7 +185,8 @@ func _on_end_exchange():
 		print("Camera is current?")
 		print(camera.is_current())
 		var tween = self.create_tween()
-		var final_pos = camera.get_position() + Vector2(-400, 0)
+		var camera_move_dist = self.current_panel.size.x + GUTTER_WIDTH
+		var final_pos = camera.get_position() + Vector2((-1)*camera_move_dist, 0)
 		tween.tween_property(camera, "position", final_pos, 1)
 		await tween.finished
 		#camera.set_position(final_pos)
@@ -215,4 +236,4 @@ func _on_choice_pressed(button_title):
 	var new_exchange = self.current_choice_dictionary[button_title]
 	# TODO deduct spoon if the choice had a spoon cost!
 	# TODO call a .execute() callback if the choice has one?
-	start_exchange(new_exchange[0], new_exchange[1])
+	start_panel(new_exchange[0], new_exchange[1])

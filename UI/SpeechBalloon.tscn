@@ -1,6 +1,6 @@
 [gd_scene load_steps=2 format=3 uid="uid://bx66kiueadtj5"]
 
-[ext_resource type="Script" path="res://UI/SpeechBalloon.gd" id="1"]
+[ext_resource type="Script" uid="uid://cosc53vrdwaiw" path="res://UI/SpeechBalloon.gd" id="1"]
 
 [node name="SpeechBalloon" type="Polygon2D"]
 script = ExtResource("1")
