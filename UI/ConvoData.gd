@@ -135,6 +135,8 @@ var panel_defs = {
 	}
 }
 
+# convo_map keys are nodes; they must match names of panels in panel_defs. The convo_map
+# value is where to go after that panel: either a next panel, or a choice, or null to end.
 var convo_map = {
 	"start": "complain_p1",
 	"complain_p1": "complain_p2",
@@ -154,19 +156,9 @@ var convo_map = {
 	"get_good_ramen": null,
 	"revolting_essence": null,
 }
-# is my p2 here actually not accepted? does everything after start has to be a dictionary?
-# that's no good, what if i want it to go multiple steps before the next choice?
-# Do i have thought cloud yet?
-# either i need to be able to have convo-nodes without choices, and i go one node per panel.
-# or, i need to be able to put multiple panels worth of stuff into one node and have the game
-# logic parse it out. I want to add ability to change background per panel (if not speicfiied
-# then repeat last panel's background) so that decides it.
-# How about i have one data structure which defines panels, and then a second data structure
-# which defines paths.
-# The panel data structure needs to have {bg:"", dlog: []} ... then we can also put other
-# stuff in that structure like animations and sounds.
 # maybe we can use the yaml structure that comic-generator uses!!! then a page worth of
-# panels can just be one big blockquote string, and convo_map can then refer to panels
+# panels can just be one big blockquote string, and we yaml-parse it into a data sctructure.
+
 # from that yaml by name in creating its structure of paths.
 
 # I could install this: https://github.com/godotengine/emacs-gdscript-mode#installing-manually

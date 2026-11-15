@@ -14,16 +14,17 @@ func _ready():
 	self.exchange_index = 0
 	self.finished = false
 	self.active = true
-	
-func set_text_resource(text_resource):
+
+func set_panel_description(panel_desc):
 	# text_resource is an array of strings.
 	# Each string is like:
 	# Speaker, mood: dialog text"
 	# or
 	# Speaker, mood (style): dialog text"
+	
 	self.text_resource = []
 	var unique_charas = []
-	for line: String in text_resource:
+	for line: String in panel_desc["dialog"]:
 		var parts = line.split(":") # Currently assumes no second ":" exists
 		var header = parts[0]
 		var body = parts[1]
@@ -44,7 +45,7 @@ func set_text_resource(text_resource):
 		if balloon_style != null:
 			parsed_speech_data["Balloon"] = balloon_style
 		self.text_resource.append(parsed_speech_data)
-		
+
 	# Next is setting graphics resource:
 	# Whenever a character has a new mood there must be a new panel.
 	# Unique charas must be same length as number of Sprite2Ds in my children
@@ -63,12 +64,14 @@ func set_text_resource(text_resource):
 	# TODO: get background in the convo data
 	var background = self.get_node("TextureRect")
 	#var panel_textures = ["bubbles_screentone.jpg", "burst_screentone.jpg", "grainy_screentone.jpg", "hearts_screentone.jpg", "sakura_screentone.jpg",]
-	var panel_textures = ["ramenya.jpg"]
-	if not ResourceLoader.exists("res://Backgrounds/" + panel_textures[0]):
-		print("Can't load portrait " + panel_textures[0])
-	else:
-		print("Loading portrait " + panel_textures[0])
-		background.texture = load("res://Backgrounds/" + panel_textures[0])
+
+	if panel_desc["background"] != "":
+		var filename = panel_desc["background"]
+		if not ResourceLoader.exists("res://Backgrounds/" + filename):
+			print("Can't load background " + filename)
+		else:
+			print("Loading background " + filename)
+			background.texture = load("res://Backgrounds/" + filename)
 	background.size = Vector2(500, 500) # TODO: get the size from the .tscn being instantiated?
 	# Or set dynamically based on number of charas, amount of text, etc.
 	

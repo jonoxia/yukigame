@@ -71,30 +71,6 @@ func show_buttons(visible_buttons):
 func _physics_process(delta):
 	pass
 
-# Each item of convo_map must be either a valid choice dictionary or a valid panel array.
-# A choice dictionary must have valid panel arrays for all its keys
-# matching a key of convo_map
-func validate_panel_array(convo_map, panel_array):
-	# DEPRECATED
-	if len(panel_array) != 2:
-		print("Panel array must have 2 items")
-		return false
-	if typeof(panel_array[0]) != TYPE_ARRAY:
-		print("Panel array first item must be of type array")
-		return false
-	if len(panel_array[0]) < 1 or len(panel_array[0]) > 3:
-		print("Panel array mus")
-		return false
-	if typeof(panel_array[1]) == TYPE_STRING:
-		if ! panel_array[1] in convo_map:
-			print("that string must match a key of convo map")
-			print( panel_array[1])
-			print(convo_map.keys())
-			return false
-	elif typeof(panel_array[1]) != TYPE_NIL:
-		print("panel array second item must be string or null")
-		return false
-	return true
 
 func validate_panel_desc(panel_desc):
 	# valid panel desc must be a dictionary with background and dialog keys.
@@ -237,7 +213,7 @@ func start_exchange(panel_desc, destination):
 	self.current_panel.size = Vector2(500, 500)
 	self.panel_history.append(self.current_panel)
 	$CanvasLayer/CurrentPage.add_child(self.current_panel)
-	self.current_panel.set_text_resource(dialog)
+	self.current_panel.set_panel_description(panel_desc)
 	self.current_panel.connect("exchange_ended", self._on_end_exchange)
 	# TODO will it cause any problem that multiple old panels could still be connected?
 	
