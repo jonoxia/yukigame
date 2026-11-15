@@ -52,13 +52,23 @@ func set_text_resource(text_resource):
 	for child: Node in self.get_children():
 		if child is Sprite2D:
 			var char_img = unique_charas[character_index].to_lower().replace(", ", "_") + ".jpg"
-			child.texture = load("res://Player/FacialExpressions/" + char_img)
+			# print an error if the path doesn't exist
+			var portrait_path = "res://Player/FacialExpressions/" + char_img
+			if not ResourceLoader.exists(portrait_path):
+				print("Can't load portrait " + portrait_path)
+			else:
+				child.texture = load("res://Player/FacialExpressions/" + char_img)
 			character_index += 1
-	
+
+	# TODO: get background in the convo data
 	var background = self.get_node("TextureRect")
 	#var panel_textures = ["bubbles_screentone.jpg", "burst_screentone.jpg", "grainy_screentone.jpg", "hearts_screentone.jpg", "sakura_screentone.jpg",]
-	var panel_textures = ["office_bg_scan_1.png"]
-	background.texture = load("res://Backgrounds/" + panel_textures.pick_random())
+	var panel_textures = ["ramenya.jpg"]
+	if not ResourceLoader.exists("res://Backgrounds/" + panel_textures[0]):
+		print("Can't load portrait " + panel_textures[0])
+	else:
+		print("Loading portrait " + panel_textures[0])
+		background.texture = load("res://Backgrounds/" + panel_textures[0])
 	background.size = Vector2(500, 500) # TODO: get the size from the .tscn being instantiated?
 	# Or set dynamically based on number of charas, amount of text, etc.
 	

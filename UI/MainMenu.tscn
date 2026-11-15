@@ -1,35 +1,35 @@
-[gd_scene load_steps=5 format=3 uid="uid://dg70g40nbq50d"]
+[gd_scene format=3 uid="uid://dg70g40nbq50d"]
 
-[ext_resource type="Script" uid="uid://c5pf8lf0n7fn6" path="res://UI/ConvoData.gd" id="1"]
-[ext_resource type="Script" uid="uid://bem6q7qgkugdb" path="res://UI/Conversation.gd" id="2"]
-[ext_resource type="Script" uid="uid://buf2eqglrlbko" path="res://UI/SatoConvoData.gd" id="4"]
-[ext_resource type="AudioStream" uid="uid://bg4d0jlsw1t6m" path="res://Music and Sounds/fight-or-flight.mp3" id="5"]
+[ext_resource type="Script" uid="uid://cb2yywgavb16a" path="res://UI/ConvoData.gd" id="1"]
+[ext_resource type="Script" uid="uid://bjc2nyaa2smue" path="res://UI/Conversation.gd" id="2"]
+[ext_resource type="Script" uid="uid://cpoybq35n83rh" path="res://UI/SatoConvoData.gd" id="4"]
+[ext_resource type="AudioStream" uid="uid://4fjkmhgkww2j" path="res://Music and Sounds/fight-or-flight.mp3" id="5"]
 
-[node name="ConversationUIRoot" type="Node"]
+[node name="ConversationUIRoot" type="Node" unique_id=1327963929]
 
-[node name="SatoConvoData" type="Node" parent="."]
+[node name="SatoConvoData" type="Node" parent="." unique_id=418836141]
 script = ExtResource("4")
 
-[node name="FudaiConvoData" type="Node" parent="."]
+[node name="FudaiConvoData" type="Node" parent="." unique_id=333571175]
 script = ExtResource("1")
 
-[node name="Conversation" type="Control" parent="."]
+[node name="Conversation" type="Control" parent="." unique_id=1826547009]
 layout_mode = 3
 anchors_preset = 0
 offset_right = 40.0
 offset_bottom = 40.0
 script = ExtResource("2")
 
-[node name="HBoxContainer" type="CanvasLayer" parent="Conversation"]
+[node name="HBoxContainer" type="CanvasLayer" parent="Conversation" unique_id=334435670]
 layer = 2
 
-[node name="ConvoModeLabel" type="Label" parent="Conversation/HBoxContainer"]
+[node name="ConvoModeLabel" type="Label" parent="Conversation/HBoxContainer" unique_id=1998751203]
 offset_left = 164.0
 offset_top = 409.0
 offset_right = 564.0
 offset_bottom = 452.0
 
-[node name="Menu Items" type="GridContainer" parent="Conversation/HBoxContainer"]
+[node name="Menu Items" type="GridContainer" parent="Conversation/HBoxContainer" unique_id=1654258422]
 offset_left = 129.0
 offset_top = 470.0
 offset_right = 578.0
@@ -37,13 +37,13 @@ offset_bottom = 683.0
 size_flags_vertical = 3
 columns = 10
 
-[node name="CanvasLayer" type="CanvasLayer" parent="Conversation"]
+[node name="CanvasLayer" type="CanvasLayer" parent="Conversation" unique_id=1066977695]
 follow_viewport_enabled = true
 
-[node name="Camera2D" type="Camera2D" parent="Conversation/CanvasLayer"]
+[node name="Camera2D" type="Camera2D" parent="Conversation/CanvasLayer" unique_id=1503517748]
 anchor_mode = 0
 
-[node name="CurrentPage" type="Node2D" parent="Conversation/CanvasLayer"]
+[node name="CurrentPage" type="Node2D" parent="Conversation/CanvasLayer" unique_id=967495386]
 
-[node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="."]
+[node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="." unique_id=1227836612]
 stream = ExtResource("5")

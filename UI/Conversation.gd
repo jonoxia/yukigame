@@ -6,6 +6,7 @@ var exchange_index = 0
 var yuki_texture = "a"   # Move to be owned by panel
 var convo_key = null
 var convo_map = null
+var panel_defs = null
 var conversation_state = null
 var current_choice_dictionary = null
 var next_state = null
@@ -69,9 +70,107 @@ func show_buttons(visible_buttons):
 
 func _physics_process(delta):
 	pass
+
+# Each item of convo_map must be either a valid choice dictionary or a valid panel array.
+# A choice dictionary must have valid panel arrays for all its keys
+# matching a key of convo_map
+func validate_panel_array(convo_map, panel_array):
+	# DEPRECATED
+	if len(panel_array) != 2:
+		print("Panel array must have 2 items")
+		return false
+	if typeof(panel_array[0]) != TYPE_ARRAY:
+		print("Panel array first item must be of type array")
+		return false
+	if len(panel_array[0]) < 1 or len(panel_array[0]) > 3:
+		print("Panel array mus")
+		return false
+	if typeof(panel_array[1]) == TYPE_STRING:
+		if ! panel_array[1] in convo_map:
+			print("that string must match a key of convo map")
+			print( panel_array[1])
+			print(convo_map.keys())
+			return false
+	elif typeof(panel_array[1]) != TYPE_NIL:
+		print("panel array second item must be string or null")
+		return false
+	return true
+
+func validate_panel_desc(panel_desc):
+	# valid panel desc must be a dictionary with background and dialog keys.
+	# Other keys to be added in future like animation directives.
+	if not "dialog" in panel_desc:
+		print("panel desc is missing dialog")
+		return false
+	if not "background" in panel_desc:
+		print("panel desc missing background")
+		return false
+	if typeof( panel_desc["dialog"]) != TYPE_ARRAY:
+		print("dialog is supposed to be an array of strings")
+		return false
+	if typeof( panel_desc["background"]) != TYPE_STRING:
+		print("background is supposed to be a string")
+		return false
+	return true
+
+func validate_conversation(convo_map, panel_dict):
+	# return true if convo_map is valid, false if not.
+	# this way we'll find errors in a convo immediately instead of having
+	# to play through them to discover a broken node or whatever.
+	# with the panels defined separately these should now refer to the name
+	# of a panel in the big panel data structure. (which might be yaml in future)
+	# OK so the key needs to either be "start" or needs to match the name of a panel.
+	# Value is either next panel to go to, OR it's a choice dictionary.
+	# If it's a choice dictionary, keys of choice dictionary are names of choices and
+	# value is panel to go to next, which must also a key of the convo map dict
+	# "start" key's value is just name of panel to start with.
+
+	# Validate the panel dict:
+	for panel_id in panel_dict:
+		if not validate_panel_desc(panel_dict[panel_id]):
+			print("invalid panel " + panel_id)
+			return false
 	
+	if not "start" in convo_map:
+		print("convo map is missing start")
+		return false
+	for node_id in convo_map:
+		var dest = convo_map[node_id]
+		if node_id == "start":
+			if typeof(dest) != TYPE_STRING:
+				print("value of start key must be string matching panel name")
+				return false
+		else:
+			if not node_id in panel_dict:
+				print("Node id " + node_id + " not found in panel dict")
+				return false
+
+		if typeof(dest) == TYPE_STRING:
+			# string value (meaning go direclty there with no choice) must match
+			# another key of this dict
+			if not dest in convo_map:
+				print("invalid destination " + dest + " not in convo map")
+				return false
+		elif typeof(dest) == TYPE_DICTIONARY:
+			for choice in dest:
+				# each value of choice dict must match another key of convo_map
+				if typeof(dest[choice]) != TYPE_STRING:
+					print("Destination of choice " + choice + " must be string")
+				if not dest[choice] in convo_map:
+					print("invalid destination " + dest + " not in convo map")
+					return false
+		elif typeof(dest) != TYPE_NIL:
+			print("dest must be either string, dictionary, or null")
+			return false
+					
+	return true
+
 func start_conversation(node_name):
 	self.convo_map = get_parent().get_node(node_name).convo_map
+	var panel_defs = get_parent().get_node(node_name).panel_defs
+	self.panel_defs = panel_defs
+	assert( validate_conversation(self.convo_map, self.panel_defs), "Invalid conversation data")
+
 	self.npc = get_parent().get_node(node_name)
 	# TODO: Start conversation with current topic either at
 	# Small Talk (if Yuki initiated) or NPC's current Agenda
@@ -84,21 +183,22 @@ func start_conversation(node_name):
 	#	self.current_topic = ConvoTopic.retrieve_convo_topic(agenda)
 	#	exchange = npc.get_agenda_exchange(agenda)
 	#else:
-	#	self.current_topic = null # null-topic = small talk?
+	#	self.cu    rrent_topic = null # null-topic = small talk?
 	#	exchange = npc.get_neutral_start_exchange()
 		
 	# TODO repurpose "conversation state" variable such that it is either
 	# "yuki's turn to start an exchange about the topic",
 	# or "picking new topic", or "yuki responding to exchagne
 	# from NPC".
-	self.conversation_state = "start"
+	self.conversation_state = self.convo_map["start"]
 	#print("Starting conversation and topic is %s" % self.current_topic.topic_name)
-	var exchange = self.convo_map[ self.conversation_state ]
+	var destination = self.convo_map[ self.conversation_state ] # this is either next state or c
+	var panel_desc = self.panel_defs[ self.conversation_state ]
 	
 	# FUTURE TODO possible to go straight to a choice here maybe?
 	# examine whether convo_map["start"] is a dict or an array?pch
-	print("Starting exchange with next state = " + exchange[1])
-	self.start_exchange(exchange[0], exchange[1])
+	print("Starting exchange with next state = " + self.conversation_state)
+	self.start_exchange(panel_desc, destination)
 
 func count_distinct_characters(dialog):
 	var unique_headers = []
@@ -110,13 +210,14 @@ func count_distinct_characters(dialog):
 			unique_headers.append(header)
 	return len(unique_headers)
 
-func start_exchange(dialog, next_state):
+func start_exchange(panel_desc, destination):
 	# Choose panel scene to instantiate based on how much dialogue
 	# there is and how many characters are talking:
+	var dialog = panel_desc["dialog"]
+	
 	var num_balloons = len(dialog)
+	assert( num_balloons > 0, "Empty dialog") # In the future we will support silent panels but we don't yet
 	var num_charas = self.count_distinct_characters(dialog)
-	print("Looking for layout for num_chars =", num_charas)
-	print(" and num_balloons = ", num_balloons)
 	# I wonder if I could just have it iterate all the panel scenes looking for one
 	# with correct number of charas and dialog balloons and then take that one?
 	if num_charas == 1:
@@ -131,6 +232,7 @@ func start_exchange(dialog, next_state):
 	var index = len(self.panel_history)
 	var row = floor( index / 3 )
 	var column = index % 3
+	# Line below raises error if self.current_panel is nil. Why is it nil?
 	self.current_panel.position = Vector2(200 - 510*column, 50 + 510*row)
 	self.current_panel.size = Vector2(500, 500)
 	self.panel_history.append(self.current_panel)
@@ -141,7 +243,7 @@ func start_exchange(dialog, next_state):
 	
 	hide_buttons()
 	self.text_resource = dialog # Needed anymore???
-	self.next_state = next_state
+	self.next_state = destination
 	
 	self.move_camera_to_panel(self.current_panel)
 	self.current_panel.continue_exchange()
@@ -181,29 +283,36 @@ func move_camera_to_panel(panel):
 		
 
 func _on_end_exchange():
-	
+	# self.next_state is either:
+	#    null meaning end conversation
+	#    a string meaning go to that panel next
+	#    a dictionary meaning show those choice buttons
 	if self.next_state == null:
 		end_conversation()
-	else:
-		
-		self.conversation_state = self.next_state
+	elif typeof(self.next_state) == TYPE_DICTIONARY:
+
+		self.current_choice_dictionary = self.next_state.duplicate(true)
+		#self.conversation_state = self.next_state
 		self.next_state = null
 		# Now we're going to choice mode!
-		
-		self.current_choice_dictionary = self.convo_map[self.conversation_state].duplicate(true)
 		
 		# But! There are also other choices -- if Yuki has a Special Move
 		# or if she has an Agenda towards this person.
 		# So uh wait do we add to self.convo_map[ self.conversation_state ]?
 		# More like we want to *copy* this dict, get another dict from 
 		# yuki's special moves, and combine the two.
-		var bonus_actions = get_yuki_special_moves("Sato") # TODO pass in correct interlocutor
+		#var bonus_actions = get_yuki_special_moves("Sato") # TODO pass in correct interlocutor
 		
 		# Is there a better way to combine dictionaries?
-		for key in bonus_actions.keys():
-			self.current_choice_dictionary[key] = bonus_actions[key]
+		#for key in bonus_actions.keys():
+		#	self.current_choice_dictionary[key] = bonus_actions[key]
 		
 		show_buttons(self.current_choice_dictionary.keys())
+	else:
+		self.conversation_state = self.next_state
+		var destination = self.convo_map[ self.conversation_state ]
+		var panel_desc = self.panel_defs[ self.conversation_state ]
+		start_exchange(panel_desc, destination)
 		
 	
 func end_conversation():
@@ -226,7 +335,9 @@ func _on_Timer_timeout():
 
 func _on_choice_pressed(button_title):
 	print("Choice pressed: " + str(button_title))
-	var new_exchange = self.current_choice_dictionary[button_title]
+	self.conversation_state = self.current_choice_dictionary[button_title]
 	# TODO deduct spoon if the choice had a spoon cost!
 	# TODO call a .execute() callback if the choice has one?
-	start_exchange(new_exchange[0], new_exchange[1])
+	var destination = self.convo_map[ self.conversation_state ]
+	var panel_desc = self.panel_defs[ self.conversation_state ]
+	start_exchange(panel_desc, destination)
