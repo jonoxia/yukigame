@@ -1,11 +1,11 @@
-[gd_scene load_steps=5 format=3 uid="uid://byjnome2732es"]
+[gd_scene format=3 uid="uid://byjnome2732es"]
 
-[ext_resource type="Texture2D" uid="uid://b61bs5ctm5imk" path="res://UI/panel_border.png" id="1_xhpka"]
-[ext_resource type="Script" uid="uid://b88vnms63joka" path="res://UI/Panel.gd" id="2_h3y78"]
+[ext_resource type="Texture2D" uid="uid://dg2s4mxfrpcob" path="res://UI/panel_border.png" id="1_xhpka"]
+[ext_resource type="Script" uid="uid://ckioe5r1ho8y" path="res://UI/Panel.gd" id="2_h3y78"]
 [ext_resource type="Texture2D" uid="uid://brapyvlvovmcg" path="res://Player/FacialExpressions/yuki_sus.jpg" id="3_mklt8"]
 [ext_resource type="PackedScene" uid="uid://bx66kiueadtj5" path="res://UI/SpeechBalloon.tscn" id="5_qp23b"]
 
-[node name="NinePatchRect" type="NinePatchRect"]
+[node name="NinePatchRect" type="NinePatchRect" unique_id=1245904975]
 texture = ExtResource("1_xhpka")
 patch_margin_left = 8
 patch_margin_top = 8
@@ -13,34 +13,35 @@ patch_margin_right = 8
 patch_margin_bottom = 8
 script = ExtResource("2_h3y78")
 
-[node name="TextureRect" type="TextureRect" parent="."]
+[node name="TextureRect" type="TextureRect" parent="." unique_id=43132189]
 layout_mode = 0
 offset_right = 40.0
 offset_bottom = 40.0
-stretch_mode = 1
+expand_mode = 1
 
-[node name="Character1" type="Sprite2D" parent="."]
-position = Vector2(376, 384.00003)
-scale = Vector2(0.07019046, 0.07019046)
+[node name="Character1" type="Sprite2D" parent="." unique_id=687756143]
+position = Vector2(255, 370)
 texture = ExtResource("3_mklt8")
+flip_h = true
 
-[node name="SpeechBalloon" parent="." instance=ExtResource("5_qp23b")]
-position = Vector2(280, 18)
+[node name="SpeechBalloon" parent="." unique_id=1691876416 instance=ExtResource("5_qp23b")]
+position = Vector2(278, 104)
 
-[node name="TailTip" type="Marker2D" parent="SpeechBalloon"]
-position = Vector2(99, 255)
+[node name="TailTip" type="Marker2D" parent="SpeechBalloon" unique_id=1952845340]
+position = Vector2(0, 210)
 
-[node name="SpeechBalloon2" parent="." instance=ExtResource("5_qp23b")]
-position = Vector2(379, 128)
+[node name="SpeechBalloon2" parent="." unique_id=465835333 instance=ExtResource("5_qp23b")]
+position = Vector2(406, 218)
 
-[node name="TailTip" type="Marker2D" parent="SpeechBalloon2"]
-position = Vector2(5, 142)
+[node name="TailTip" type="Marker2D" parent="SpeechBalloon2" unique_id=1092590289]
+position = Vector2(-123, 90)
 
-[node name="SpeechBalloon3" parent="." instance=ExtResource("5_qp23b")]
-position = Vector2(245, 198)
+[node name="SpeechBalloon3" parent="." unique_id=1540089157 instance=ExtResource("5_qp23b")]
+position = Vector2(193, 222)
 
-[node name="TailTip" type="Marker2D" parent="SpeechBalloon3"]
-position = Vector2(118, 75)
+[node name="TailTip" type="Marker2D" parent="SpeechBalloon3" unique_id=399665126]
+visible = false
+position = Vector2(56, 248)
 
-[node name="Timer" type="Timer" parent="."]
+[node name="Timer" type="Timer" parent="." unique_id=1526940691]
 autostart = true

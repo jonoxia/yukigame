@@ -79,19 +79,19 @@ var bad_release_dlog = [
 
 # Is there a better way to express this graph in text? some kinda yaml maybe?
 var nakamura_convo_map = {
-	"start": [discover_bad_commit_dlog, "bad_commit"],
-	"bad_commit": {"Figure out what this new code does": [investigate_commit_dlog, "testing_code"],
-		  "Figure out who dared shove this in": [blame_nakamura_dlog, null]},
-	"testing_code": {"choice1": [b_to_a_dlog,  null],
-		  "choice2": [b_to_c_dlog, null]},
-	"what_do_about_nakamura": {"Confront him immediately": [c_to_a_dlog, "not_enough_spoons"],
-		  "Go to the boss about it": [c_to_end_dlog, "escalate_boss"],
-		  "Not my problem. Ignore it": [bad_release_ending, null],
-		  "Nonchalantly sidle up to Nakamura": [nakamura_casual_start, "nakamura_casual_intro"]
-		 },
-	"not_enough_spoons": [not_enough_spoons_dlog, "what_do_about_nakamura"],
-	"nakamura_casual_intro": [["Yuki, idea: Hi nakamura-san what up"], null],
-	"escalate_boss": [["Yuki, bad_realization: I must go to the boss"], null],
+	"start": "bad_commit",
+	"bad_commit": {"Figure out what this new code does": "testing_code",
+				   "Figure out who dared shove this in": "blame_nakamura"},
+	"testing_code": {"choice1": null,
+		  "choice2": null},
+	"blame_nakamura": {"Confront him immediately": "not_enough_spoons",
+					   "Go to the boss about it": "escalate_boss",
+					   "Not my problem. Ignore it": null,
+					   "Nonchalantly sidle up to Nakamura": "nakamura_casual_intro"
+					   },
+	"not_enough_spoons": "blame_nakamura",
+	"nakamura_casual_intro": null,
+	"escalate_boss": null,
 	
 }
 # behavior: state always starts at "start".
@@ -104,13 +104,14 @@ var panel_defs = {
 	"complain_p1": {
 		"dialog": ["Chef, irasshaimase: Irasshaimase!",
 				   "Yuki, sus(Thought): Every time I come here, they put negi in my ramen."],
-		"background": "ramenya.jpg"
+		"background": "ramenya.jpg",
 	},
 	"complain_p2": 	{
 		"dialog": ["Chef, irasshaimase: What'll it be?",
 				   "Yuki, sus(Thought): I should do it, I should ask for no negi this time."
 				   ],
-		"background": "ramenya.jpg"
+		"background": "ramenya.jpg",
+		"zoom": 1.2,
 	},
 	"silent_panel": {
 		"dialog": ["Yuki, coldsweat: ...",
@@ -123,7 +124,8 @@ var panel_defs = {
 	},
 	"introspection": {
 		"dialog": ["Yuki, neutral(Thought): i feel like I don't deserve to ask for things I want"],
-		"background": "bubbles_screentone.jpg"
+		"background": "bubbles_screentone.jpg",
+		"zoom": 1.2,
 	},
 	"revolting_essence": {
 		"dialog": ["Yuki, disgusted(Thought): it's too late! The pristine ramen broth is already irrevocably tainted by the loathsome, acrid essence of Allium Fistulosum"],
@@ -134,6 +136,9 @@ var panel_defs = {
 		"background": "ramen_closeup.jpg"
 	}
 }
+# Add fields to panel defs: panel width and height if non-standard
+#  panel zoom level (applied to all sprites inside panel)
+
 
 # convo_map keys are nodes; they must match names of panels in panel_defs. The convo_map
 # value is where to go after that panel: either a next panel, or a choice, or null to end.

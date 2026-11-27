@@ -15,7 +15,6 @@ var polygon_points = []
 # Global style settings for speech balloons:
 var tail_fatness = 28
 var font = preload("res://Fonts/Takadung-pge5O.otf")
-var fixed_width = 80
 var margin = 20
 var style = "normal"
 
@@ -154,6 +153,16 @@ func _draw():
 
 func draw_speech_balloon(text):
 	var richtext
+
+	var max_width
+	# len(text) is in units of characters, but max_width is in units of pixels
+	# These ratios are font-size-dependent though.
+	if len(text) < 20:
+		max_width = 120
+	elif len(text) < 60:
+		max_width = 150
+	else:
+		max_width = 180
 	
 	#self.set_position(tip_pos.position)
 	#tip = tip_pos.position
@@ -162,8 +171,7 @@ func draw_speech_balloon(text):
 	self.visible = true
 	richtext.visible = true
 	richtext.text = text
-	#richtext.custom_minimum_size.x = fixed_width # Useless claude suggestion
-	richtext.size.x = fixed_width
+	richtext.size.x = max_width
 	richtext.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	
 	#richtext.queue_redraw() # Useless claude suggestion

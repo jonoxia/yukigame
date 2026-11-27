@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" uid="uid://bx66kiueadtj5" path="res://UI/SpeechBalloon.tscn" id="5_kjnlf"]
 
 [node name="NinePatchRect" type="NinePatchRect" unique_id=1175474767]
+clip_contents = true
 texture = ExtResource("1_6toxp")
 patch_margin_left = 8
 patch_margin_top = 8
@@ -19,29 +20,28 @@ layout_mode = 0
 offset_right = 518.0
 offset_bottom = 499.0
 expand_mode = 1
-stretch_mode = 1
 
 [node name="Character1" type="Sprite2D" parent="." unique_id=564986714]
 position = Vector2(376, 384.00003)
-scale = Vector2(0.07019046, 0.07019046)
 texture = ExtResource("3_35tnm")
+flip_h = true
 
 [node name="Character2" type="Sprite2D" parent="." unique_id=1038732556]
 position = Vector2(118.59705, 386)
-scale = Vector2(0.077256605, 0.07725659)
 texture = ExtResource("4_ijm6p")
+flip_h = true
 
 [node name="SpeechBalloon" parent="." unique_id=903868522 instance=ExtResource("5_kjnlf")]
-position = Vector2(284, 87)
+position = Vector2(370, 90)
 
 [node name="TailTip" type="Marker2D" parent="SpeechBalloon" unique_id=2076817115]
-position = Vector2(47, 180)
+position = Vector2(-12, 179)
 
 [node name="SpeechBalloon2" parent="." unique_id=1544138563 instance=ExtResource("5_kjnlf")]
-position = Vector2(136, 85)
+position = Vector2(102, 83)
 
 [node name="TailTip" type="Marker2D" parent="SpeechBalloon2" unique_id=164155585]
-position = Vector2(11, 189)
+position = Vector2(35, 187)
 
 [node name="Timer" type="Timer" parent="." unique_id=414699202]
 autostart = true

@@ -16,11 +16,14 @@ func _ready():
 	self.active = true
 
 func set_panel_description(panel_desc):
-	# text_resource is an array of strings.
-	# Each string is like:
-	# Speaker, mood: dialog text"
-	# or
-	# Speaker, mood (style): dialog text"
+	# panel_desc is dictionary. It must have:
+	#   "dialog": an array of strings.
+	#     Each string is like:
+	#     Speaker, mood: dialog text"
+	#      or
+	#     Speaker, mood (style): dialog text"
+	#  "background": a filename
+	#  "zoom" (optional): factor to multiply by
 	
 	self.text_resource = []
 	var unique_charas = []
@@ -59,12 +62,37 @@ func set_panel_description(panel_desc):
 				print("Can't load portrait " + portrait_path)
 			else:
 				child.texture = load("res://Player/FacialExpressions/" + char_img)
+			# Decide whether they should be facing left or right.
+			# If not provided, the default is for char 1 (on the right) to face left
+			# and char 2 (on the left) to face right.
+			# yuki's portraits face left while the other ones face right (this is probably
+			# a mistake).
+			var desired_facing = "l"
+			var flip_it = false
+			if "facing" in panel_desc:
+				desired_facing = panel_desc["facing"][character_index]
+			else:
+				if child.name == "Character1":
+					desired_facing = "l"
+				else:
+					desired_facing = "r"
+			if "yuki" in char_img:
+				flip_it = not (desired_facing == "l")
+			else:
+				flip_it = not (desired_facing == "r")
+			child.flip_h = flip_it
+
+			print("Child node name is ", child.name)
+			child.scale = Vector2(0.2, 0.2)
+			if "zoom" in panel_desc:
+				child.scale *= panel_desc["zoom"]
+
 			character_index += 1
 
-	# TODO: get background in the convo data
 	var background = self.get_node("TextureRect")
-	#var panel_textures = ["bubbles_screentone.jpg", "burst_screentone.jpg", "grainy_screentone.jpg", "hearts_screentone.jpg", "sakura_screentone.jpg",]
+	# some backgrounds include: "bubbles_screentone.jpg", "burst_screentone.jpg", "grainy_screentone.jpg", "hearts_screentone.jpg", "sakura_screentone.jpg",
 
+	# Panel description may provide background:
 	if panel_desc["background"] != "":
 		var filename = panel_desc["background"]
 		if not ResourceLoader.exists("res://Backgrounds/" + filename):
@@ -72,7 +100,10 @@ func set_panel_description(panel_desc):
 		else:
 			print("Loading background " + filename)
 			background.texture = load("res://Backgrounds/" + filename)
-	background.size = Vector2(500, 500) # TODO: get the size from the .tscn being instantiated?
+			background.size = Vector2(500, 500)
+			#background.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			#background.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT
+			# TODO: get the size from the .tscn being instantiated?
 	# Or set dynamically based on number of charas, amount of text, etc.
 	
 func continue_exchange():

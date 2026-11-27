@@ -60,8 +60,10 @@ func hide_buttons():
 	self.get_node("HBoxContainer/Menu Items").hide()
 	
 func show_buttons(visible_buttons):
-	self.get_node("HBoxContainer/Menu Items").show()
 	var menuItems = get_node("HBoxContainer/Menu Items")
+	menuItems.show()
+
+	menuItems.columns = 1 # cause buttons to stack vertically
 	for button_name in visible_buttons:
 		var new_button = Button.new()
 		new_button.text = button_name
@@ -87,15 +89,26 @@ func validate_panel_desc(panel_desc):
 	if typeof( panel_desc["background"]) != TYPE_STRING:
 		print("background is supposed to be a string")
 		return false
+	if "zoom" in panel_desc:
+		if typeof( panel_desc["zoom"]) != TYPE_FLOAT:
+			print("zoom is supposed to be a float, if provided")
+			return false
+	if "facing" in panel_desc:
+		if typeof( panel_desc["facing"]) != TYPE_ARRAY:
+			print("facing is supposed to be a float, if provided")
+			return false
+	# don't allow keys other than these
+	for key in panel_desc:
+		if not key in ["dialog", "background", "zoom", "facing"]:
+			print("invalid key in panel desc ", key)
+			return false
 	return true
 
 func validate_conversation(convo_map, panel_dict):
 	# return true if convo_map is valid, false if not.
 	# this way we'll find errors in a convo immediately instead of having
 	# to play through them to discover a broken node or whatever.
-	# with the panels defined separately these should now refer to the name
-	# of a panel in the big panel data structure. (which might be yaml in future)
-	# OK so the key needs to either be "start" or needs to match the name of a panel.
+	# Each key needs to either be "start" or needs to match the name of a panel.
 	# Value is either next panel to go to, OR it's a choice dictionary.
 	# If it's a choice dictionary, keys of choice dictionary are names of choices and
 	# value is panel to go to next, which must also a key of the convo map dict
@@ -137,7 +150,7 @@ func validate_conversation(convo_map, panel_dict):
 					return false
 		elif typeof(dest) != TYPE_NIL:
 			print("dest must be either string, dictionary, or null")
-			return false
+			return false 
 					
 	return true
 
@@ -203,12 +216,13 @@ func start_exchange(panel_desc, destination):
 	elif num_charas == 2 and num_balloons == 2:
 		self.current_panel = PanelScene_AB.instantiate()
 	else:
-		print("No panel layout found!")
+		assert(false, "No panel layout found!")
+	# TODO if panel_desc has "zoom" then use that to scale all the chara portraits in this panel
 	
 	var index = len(self.panel_history)
 	var row = floor( index / 3 )
 	var column = index % 3
-	# Line below raises error if self.current_panel is nil. Why is it nil?
+
 	self.current_panel.position = Vector2(200 - 510*column, 50 + 510*row)
 	self.current_panel.size = Vector2(500, 500)
 	self.panel_history.append(self.current_panel)
