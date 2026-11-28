@@ -17,6 +17,7 @@ var tail_fatness = 28
 var font = preload("res://Fonts/Takadung-pge5O.otf")
 var margin = 20
 var style = "normal"
+var BALLOON_LINE_THICKNESS = 4
 
 func _ready():
 	self.tail_tip_relative =  $TailTip.position
@@ -114,19 +115,49 @@ func calc_thought_cloud_polygon():
 	# the center to cover up the inward side of the strokes of those circles.
 	var poly_data = PackedVector2Array()
 	
-	var total_width = inner_width + ellipse_a
-	var total_height = inner_height + ellipse_b
+	var total_width = inner_width + 2*ellipse_a
+	var total_height = inner_height + 2*ellipse_b
 		
 	var center = Vector2(inner_width/2, inner_height/2 )
 		
 	var cycle_angle = 0
-	var lump_size = 36 #inner_width/5.0
-	var lump_number = 12
-	for cycle in range(lump_number):
-		var epicycle_center = center + parellipse(total_width/2, total_height/2, cycle_angle)
-		self._add_circle(epicycle_center, lump_size/2)
+	var lump_size = 32 # Is diameter # Randomize lump_size??
+	# https://en.wikipedia.org/wiki/Perimeter_of_an_ellipse
+	# There is no closed-form formula for the perimeter of an ellipse? it's the sum
+	# of an infinite series
+	# uh but we could approximate it as somewhere between 2pi * short axis and
+	# 2pi * long axis....
+	var approx_perimeter = (PI * total_width + PI * total_height)/2
+	var lump_number = ceil(approx_perimeter / lump_size) + 2
+	var average_lump_angle = 2*PI/lump_number
+	while true:
+		# generate a random angle of approx 2*PI/lump_number, but not exactly
+		# r times the angle in radians gives the arc length of circle at the outer edge of the
+		# pie slice. We can pythagoras from center to epicycle_center to find R, and that should
+		# be approximately the same on an ellipse for small enough angles.
+		# we can use that outer edge arc length to make an epicycle and advance the cycle_angle
+		# by that much.
+		var epicycle_start = center + parellipse(total_width/2, total_height/2, cycle_angle)
+		# randomize: average lump angle + or - 40%
+		var random_size_factor = randf_range(-0.4, 0.4)
+		var random_angle = (1 + random_size_factor) * average_lump_angle
+		var epicycle_end = center + parellipse(total_width/2, total_height/2,
+											   cycle_angle + random_angle)
+		# A nice looking thought cloud isn't a series of semicircular lumps. It's slightly
+		# smoother than that. Each lump protrudes less than a full semicircle. To achieve this,
+		# move the centers of the epicycles inward slightly and increase the radii slightly.
+		# The bigger the epicycle, the more it should move inward.
+		# Move epicycle center inward a tiny bit on some of the largest
+		var epicycle_distance = 0.95 - ( max(random_size_factor, 0 )/4 )
+		var epicycle_center = center + epicycle_distance * parellipse(total_width/2, total_height/2,
+												  cycle_angle + random_angle/2)
+
+
+		self._add_circle(epicycle_center, lump_diameter/2)
 		poly_data.append(epicycle_center)
-		cycle_angle += 2*PI/lump_number
+		cycle_angle += random_angle
+		if cycle_angle > 2*PI:
+			break
 	
 	$RichText.set_position(Vector2(0, 0)) #tip.x - 100, tip.y - 160))
 	$RichText.set_z_index(10)
@@ -145,11 +176,15 @@ func calc_thought_cloud_polygon():
 		self._add_circle(bubble_center, radius)
 	
 func _draw():
+	# We draw the outline (black) before filling the polygon in order to cover
+	# up all the black border djank in the interior of thought clouds with white
 	for node in self.get_children():
 		if node is Polygon2D:
-			draw_polyline(node.get_polygon(), Color.BLACK, 2)
+			draw_polyline(node.get_polygon(), Color.BLACK, BALLOON_LINE_THICKNESS)
+	self.draw_polyline(self.polygon_points, Color.BLACK, BALLOON_LINE_THICKNESS)
 	self.draw_polygon(self.get_polygon(), [Color.WHITE])
-	self.draw_polyline(self.polygon_points, Color.BLACK, 2)
+	# TODO this makes the border look a little thin when its
+
 
 func draw_speech_balloon(text):
 	var richtext
@@ -161,8 +196,10 @@ func draw_speech_balloon(text):
 		max_width = 120
 	elif len(text) < 60:
 		max_width = 150
-	else:
+	elif len(text) < 100:
 		max_width = 180
+	else:
+		max_width = 210
 	
 	#self.set_position(tip_pos.position)
 	#tip = tip_pos.position
@@ -174,9 +211,6 @@ func draw_speech_balloon(text):
 	richtext.size.x = max_width
 	richtext.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	
-	#richtext.queue_redraw() # Useless claude suggestion
-	#await get_tree().process_frame
-	#await get_tree().process_frame
 	print("Richtext get line count is ")
 	print(richtext.get_line_count())
 	print("Richtext get content height is ", richtext.get_content_height())
