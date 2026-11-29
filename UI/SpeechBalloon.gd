@@ -147,6 +147,7 @@ func calc_thought_cloud_polygon():
 		# smoother than that. Each lump protrudes less than a full semicircle. To achieve this,
 		# move the centers of the epicycles inward slightly and increase the radii slightly.
 		# The bigger the epicycle, the more it should move inward.
+		var lump_diameter = 1.2 * (epicycle_end - epicycle_start).length()
 		# Move epicycle center inward a tiny bit on some of the largest
 		var epicycle_distance = 0.95 - ( max(random_size_factor, 0 )/4 )
 		var epicycle_center = center + epicycle_distance * parellipse(total_width/2, total_height/2,

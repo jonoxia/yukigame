@@ -5,6 +5,8 @@ extends Node
 
 var last_convo_key = "FudaiConvoData"
 
+var yuki_stats_dict = {}
+
 signal no_spoons
 signal spoons_changed
 signal max_spoons_changed
@@ -29,3 +31,15 @@ func get_current_convo_key():
 func set_convo_key(key):
 	print("Setting last convo key to " + key)
 	self.last_convo_key = key
+
+func get_yuki_stat(stat_name):
+	if stat_name in yuki_stats_dict:
+		return self.yuki_stats_dict[stat_name]
+	else:
+		return 0
+
+func mod_yuki_stat(stat_name, diff):
+	if stat_name in yuki_stats_dict:
+		self.yuki_stats_dict[stat_name] += diff
+	else:
+		self.yuki_stats_dict[stat_name] = diff

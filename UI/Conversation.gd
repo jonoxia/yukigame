@@ -59,16 +59,31 @@ func hide_buttons():
 		child.queue_free()
 	self.get_node("HBoxContainer/Menu Items").hide()
 	
-func show_buttons(visible_buttons):
+func show_buttons(choice_dict):
 	var menuItems = get_node("HBoxContainer/Menu Items")
 	menuItems.show()
 
 	menuItems.columns = 1 # cause buttons to stack vertically
-	for button_name in visible_buttons:
+	for button_name in choice_dict:
 		var new_button = Button.new()
 		new_button.text = button_name
 		new_button.connect("pressed", Callable(self, "_on_choice_pressed").bind(button_name))
 		menuItems.add_child(new_button)
+
+		# TODO: first, enable choices to have stat requirements.
+		# Then, check the stat requirement here, and disable button if it's not met.
+		# Then, add a tooltip explaining why it's greyed out.
+		# Then, after you look at the tooltip, add an introspect button.
+		# Actually, maybe we don't disable it, we make it clickable but clicking it
+		# doesn't take you to the next path, instead it displays some hover text
+		# about why you can't do that
+		if "require_stat" in choice_dict[button_name]:
+			var requirements = choice_dict[button_name]["require_stat"]
+			for stat_name in requirements.keys():
+				var cur_stat_val = PlayerStats.get_yuki_stat( stat_name )
+				print("Yuki's current " + stat_name + " is " + str(cur_stat_val))
+				if cur_stat_val < requirements[stat_name]:
+					new_button.disabled = true
 
 func _physics_process(delta):
 	pass
@@ -95,11 +110,15 @@ func validate_panel_desc(panel_desc):
 			return false
 	if "facing" in panel_desc:
 		if typeof( panel_desc["facing"]) != TYPE_ARRAY:
-			print("facing is supposed to be a float, if provided")
+			print("facing is supposed to be an array (of l and r), if provided")
+			return false
+	if "stat_mod" in panel_desc:
+		if typeof( panel_desc["stat_mod"]) != TYPE_DICTIONARY:
+			print("stat_mod is supposed to be a dictionary, if provided")
 			return false
 	# don't allow keys other than these
 	for key in panel_desc:
-		if not key in ["dialog", "background", "zoom", "facing"]:
+		if not key in ["dialog", "background", "zoom", "facing", "stat_mod"]:
 			print("invalid key in panel desc ", key)
 			return false
 	return true
@@ -141,16 +160,20 @@ func validate_conversation(convo_map, panel_dict):
 				print("invalid destination " + dest + " not in convo map")
 				return false
 		elif typeof(dest) == TYPE_DICTIONARY:
-			for choice in dest:
-				# each value of choice dict must match another key of convo_map
-				if typeof(dest[choice]) != TYPE_STRING:
-					print("Destination of choice " + choice + " must be string")
-				if not dest[choice] in convo_map:
-					print("invalid destination " + dest + " not in convo map")
+			for choice_name in dest:
+				# each value of choice dict must be itself a dict having a "to" key
+				# "to" key's value must match another key of convo_map
+				var choice = dest[choice_name]
+				if typeof(choice) != TYPE_DICTIONARY:
+					print("Value of choice " + choice_name + " must be dict")
+				if not "to" in choice:
+					print("Value of choice " + choice_name + " must have 'to' key")
+				if not choice["to"] in convo_map:
+					print("invalid destination " + choice["to"] + " not in convo map")
 					return false
 		elif typeof(dest) != TYPE_NIL:
 			print("dest must be either string, dictionary, or null")
-			return false 
+			return false
 					
 	return true
 
@@ -251,7 +274,7 @@ func get_yuki_special_moves(interlocutor):
 		"Yuki, fake_smile(Thought): And second you don't have enough spoons"
 	]
 	var special_moves = {
-			"Infodump": [infodump_dialog, "A"] # how do we encode what state this takes the conversation to?
+		"Infodump": [infodump_dialog, "A"] # how do we encode what state this takes the conversation to?
 		}
 	#if interlocutor == "Fudai":
 	special_moves["Kokuhaku"] = [kokuhaku_dialog, "A"]
@@ -297,7 +320,7 @@ func _on_end_exchange():
 		#for key in bonus_actions.keys():
 		#	self.current_choice_dictionary[key] = bonus_actions[key]
 		
-		show_buttons(self.current_choice_dictionary.keys())
+		show_buttons(self.current_choice_dictionary)
 	else:
 		self.conversation_state = self.next_state
 		var destination = self.convo_map[ self.conversation_state ]
@@ -325,7 +348,7 @@ func _on_Timer_timeout():
 
 func _on_choice_pressed(button_title):
 	print("Choice pressed: " + str(button_title))
-	self.conversation_state = self.current_choice_dictionary[button_title]
+	self.conversation_state = self.current_choice_dictionary[button_title]["to"]
 	# TODO deduct spoon if the choice had a spoon cost!
 	# TODO call a .execute() callback if the choice has one?
 	var destination = self.convo_map[ self.conversation_state ]

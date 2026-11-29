@@ -1,0 +1,15 @@
+[gd_scene format=3 uid="uid://coiobphftp3hk"]
+
+[ext_resource type="Script" uid="uid://coi6ne0gnlyku" path="res://UI/caption_box.gd" id="1_klhcp"]
+
+[node name="ColorRect" type="ColorRect" unique_id=1009864184]
+custom_minimum_size = Vector2(300, 50)
+script = ExtResource("1_klhcp")
+
+[node name="RichTextLabel" type="RichTextLabel" parent="." unique_id=1432181660]
+custom_minimum_size = Vector2(280, 46)
+layout_mode = 0
+offset_left = 11.0
+offset_top = 2.0
+offset_right = 291.0
+offset_bottom = 48.0

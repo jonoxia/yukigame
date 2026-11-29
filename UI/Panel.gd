@@ -4,10 +4,14 @@ signal exchange_ended
 
 var exchange_index = 0
 var SpeechBalloonScene = preload("res://UI/SpeechBalloon.tscn")
+var CaptionBoxScene = preload("res://UI/CaptionBox.tscn")
 var balloon_queue = []  # Move to be owned by panel
 var finished
 var active
 var text_resource = null
+var caption = null
+
+var font = preload("res://Fonts/Takadung-pge5O.otf")
 
 # Called when the node enters the scene tree for the first time.
 func _ready():
@@ -93,7 +97,7 @@ func set_panel_description(panel_desc):
 	# some backgrounds include: "bubbles_screentone.jpg", "burst_screentone.jpg", "grainy_screentone.jpg", "hearts_screentone.jpg", "sakura_screentone.jpg",
 
 	# Panel description may provide background:
-	if panel_desc["background"] != "":
+	if "background" in panel_desc and panel_desc["background"] != "":
 		var filename = panel_desc["background"]
 		if not ResourceLoader.exists("res://Backgrounds/" + filename):
 			print("Can't load background " + filename)
@@ -105,6 +109,25 @@ func set_panel_description(panel_desc):
 			#background.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT
 			# TODO: get the size from the .tscn being instantiated?
 	# Or set dynamically based on number of charas, amount of text, etc.
+
+	if "stat_mod" in panel_desc:
+		# now this panel has an "execution effect"... at what point do we consider the
+		# panel "executed"?
+		var stat_mod = panel_desc["stat_mod"]
+		var message_txt = ""
+		for stat_name in stat_mod:
+			message_txt += "Your " + stat_name + " increased by " + str(stat_mod[stat_name]) + ". "
+			PlayerStats.mod_yuki_stat( stat_name, stat_mod[stat_name])
+		print(message_txt)
+		# create a caption showing stat change (TODO: maybe give this a place at the end of the
+		# dialog sequence in this panel?)
+
+		self.caption = CaptionBoxScene.instantiate()
+		self.add_child(self.caption)
+		self.caption.set_message( message_txt)
+		self.caption.set_position(Vector2(0, 0))
+		
+
 	
 func continue_exchange():
 	if self.exchange_index < self.text_resource.size():

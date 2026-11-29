@@ -127,14 +127,27 @@ var panel_defs = {
 		"background": "bubbles_screentone.jpg",
 		"zoom": 1.2,
 	},
+	"challenge_preconceptions": {
+		"dialog": ["Yuki, neutral(Thought): ...but what if I did deserve that?"],
+		"background": "bubbles_screentone.jpg",
+		"zoom": 1.4,
+		"stat_mod": {"gumption": 1}
+		},
 	"revolting_essence": {
 		"dialog": ["Yuki, disgusted(Thought): it's too late! The pristine ramen broth is already irrevocably tainted by the loathsome, acrid essence of Allium Fistulosum"],
-		"background": "evil_negi.jpg"
+		"background": "evil_negi.jpg",
+		"stat_mod": {"disgust": 1}
 	},
 	"get_good_ramen": {
 		"dialog": ["Yuki, amused(Thought): it worked! I should have done this a year ago"],
-		"background": "ramen_closeup.jpg"
+		"background": "ramen_closeup.jpg",
+
+	},
+	"hitting_on_waiter": {
+		"dialog": ["Yuki, amused: So are you doing anything later?"],
+		"background": "ramen_closeup.jpg",
 	}
+
 }
 # Add fields to panel defs: panel width and height if non-standard
 #  panel zoom level (applied to all sprites inside panel)
@@ -145,21 +158,28 @@ var panel_defs = {
 var convo_map = {
 	"start": "complain_p1",
 	"complain_p1": "complain_p2",
+	# "hit on the chef": {"to": "panel_name", "require_stat": {"xx": 5}}
 	"complain_p2": {
-		"silently endure your negi fate": "revolting_essence",
-		"break protocol and ask for no negi": "silent_panel"
+		"silently endure your negi fate": {"to": "revolting_essence"},
+		"break protocol and ask for no negi": {"to": "get_good_ramen",
+											   "require_stat":{"gumption": 1}},
+		"hit on the waiter": {"to": "hitting_on_waiter",
+							  "require_stat": {"gumption": 2}},
+		"wait why are these buttons greyed out": {"to": "silent_panel"}
 	},
 	"silent_panel": "self_question",
 	"self_question": {
-		"introspect about that": "introspection",
-		"just take the ramen": "revolting_essence"
+		"introspect about that": {"to": "introspection"},
+		"just take the ramen": {"to": "revolting_essence"}
 	},
 	"introspection": {
-		"challenge my preconceptions": "get_good_ramen",
-		"don't do that": "complain_p2"
+		"challenge my preconceptions": {"to": "challenge_preconceptions"},
+		"don't do that": {"to": "complain_p2"}
 	},
+	"challenge_preconceptions": "complain_p2",
 	"get_good_ramen": null,
 	"revolting_essence": null,
+	"hitting_on_waiter": null
 }
 # maybe we can use the yaml structure that comic-generator uses!!! then a page worth of
 # panels can just be one big blockquote string, and we yaml-parse it into a data sctructure.
@@ -171,5 +191,3 @@ var convo_map = {
 # ok can do that with:
 # M-: (setq indent-tabs-mode t)
 # M-: (setq tab-width 4)
-
-# TODO: a place in the convo data to specify background??
